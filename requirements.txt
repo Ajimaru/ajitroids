@@ -1,4 +1,4 @@
-markdown>=3.10.3
+markdown>=3.11.4
 pytest>=9.0.3
 pygame>=2.1.0
 numpy>=2.2.6
