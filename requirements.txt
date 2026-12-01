@@ -1,6 +1,6 @@
 markdown>=3.10.3
 pytest>=9.0.3
 pygame>=2.1.0
-numpy>=2.2.6
+numpy>=2.4.6
 PyOpenGL==3.1.10
 pyttsx3>=2.99
