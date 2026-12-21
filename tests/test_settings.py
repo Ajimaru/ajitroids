@@ -1,5 +1,8 @@
 """Tests for Settings persistence and defaults."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 import json
 import os
 
@@ -57,7 +60,7 @@ class TestSettings:
         assert os.path.exists("settings.json")
 
         # Verify saved data
-        with open("settings.json", "r") as f:
+        with open("settings.json", "r", encoding="utf-8") as f:
             data = json.load(f)
         assert data["music_on"] is False
         assert data["sound_on"] is False
@@ -82,7 +85,7 @@ class TestSettings:
             "voice_announcements_enabled": False,
             "sound_theme": "scifi",
         }
-        with open("settings.json", "w") as f:
+        with open("settings.json", "w", encoding="utf-8") as f:
             json.dump(settings_data, f)
 
         # Load settings
@@ -110,7 +113,7 @@ class TestSettings:
         settings_data = {
             "music_on": False,
         }
-        with open("settings.json", "w") as f:
+        with open("settings.json", "w", encoding="utf-8") as f:
             json.dump(settings_data, f)
 
         # Load settings
@@ -141,7 +144,7 @@ class TestSettings:
 
         # Mock open to raise an exception
         def mock_open(*args, **kwargs):
-            raise IOError("Mock error")
+            raise OSError("Mock error")
 
         monkeypatch.setattr("builtins.open", mock_open)
         result = settings.save()
@@ -150,7 +153,7 @@ class TestSettings:
     def test_settings_load_error_handling(self, clean_settings_file):
         """Test error handling during load with corrupted file"""
         # Create a corrupted settings file
-        with open("settings.json", "w") as f:
+        with open("settings.json", "w", encoding="utf-8") as f:
             f.write("invalid json content {")
 
         settings = Settings()

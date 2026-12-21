@@ -1,15 +1,24 @@
 """Tests for asteroid type constants and asteroid behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 import pygame
 import pytest
 
 from modul.asteroid import Asteroid
-from modul.constants import (ASTEROID_CRYSTAL_SPLIT_COUNT,
-                             ASTEROID_ICE_VELOCITY_MULTIPLIER,
-                             ASTEROID_MAX_RADIUS, ASTEROID_METAL_HEALTH,
-                             ASTEROID_MIN_RADIUS, ASTEROID_TYPE_COLORS,
-                             ASTEROID_TYPE_CRYSTAL, ASTEROID_TYPE_ICE,
-                             ASTEROID_TYPE_METAL, ASTEROID_TYPE_NORMAL)
+from modul.constants import (
+    ASTEROID_CRYSTAL_SPLIT_COUNT,
+    ASTEROID_ICE_VELOCITY_MULTIPLIER,
+    ASTEROID_MAX_RADIUS,
+    ASTEROID_METAL_HEALTH,
+    ASTEROID_MIN_RADIUS,
+    ASTEROID_TYPE_COLORS,
+    ASTEROID_TYPE_CRYSTAL,
+    ASTEROID_TYPE_ICE,
+    ASTEROID_TYPE_METAL,
+    ASTEROID_TYPE_NORMAL,
+)
 from modul.powerup import PowerUp
 
 
@@ -37,6 +46,7 @@ def sprite_groups():
 
 
 class TestAsteroidTypes:
+    """Tests for Asteroid Types."""
     def test_normal_asteroid_creation(self):
         """Test creating a normal asteroid"""
         asteroid = Asteroid(100, 100, 50, ASTEROID_TYPE_NORMAL)
@@ -70,27 +80,24 @@ class TestAsteroidTypes:
 
 
 class TestAsteroidTypeColors:
+    """Tests for Asteroid Type Colors."""
     def test_normal_asteroid_color(self):
         """Test normal asteroid uses white color"""
-        asteroid = Asteroid(100, 100, 50, ASTEROID_TYPE_NORMAL)
         expected_color = ASTEROID_TYPE_COLORS[ASTEROID_TYPE_NORMAL]
         assert expected_color == "white"
 
     def test_ice_asteroid_color(self):
         """Test ice asteroid has light blue color"""
-        asteroid = Asteroid(100, 100, 50, ASTEROID_TYPE_ICE)
         color = ASTEROID_TYPE_COLORS[ASTEROID_TYPE_ICE]
         assert color == (150, 200, 255)  # Light blue
 
     def test_metal_asteroid_color(self):
         """Test metal asteroid has gray color"""
-        asteroid = Asteroid(100, 100, 50, ASTEROID_TYPE_METAL)
         color = ASTEROID_TYPE_COLORS[ASTEROID_TYPE_METAL]
         assert color == (190, 170, 120)  # Warm metallic brass-like
 
     def test_crystal_asteroid_color(self):
         """Test crystal asteroid has purple color"""
-        asteroid = Asteroid(100, 100, 50, ASTEROID_TYPE_CRYSTAL)
         color = ASTEROID_TYPE_COLORS[ASTEROID_TYPE_CRYSTAL]
         assert color == (200, 150, 255)  # Purple
 
@@ -103,9 +110,10 @@ class TestAsteroidTypeColors:
 
 
 class TestMetalAsteroidBehavior:
+    """Tests for Metal Asteroid Behavior."""
     def test_metal_asteroid_survives_first_hit(self, sprite_groups):
         """Test metal asteroid survives first hit"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_METAL)
         asteroid_group.add(asteroid)
@@ -123,7 +131,7 @@ class TestMetalAsteroidBehavior:
 
     def test_metal_asteroid_destroyed_on_second_hit(self, sprite_groups):
         """Test metal asteroid is destroyed on second hit"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_METAL)
         asteroid_group.add(asteroid)
@@ -143,7 +151,7 @@ class TestMetalAsteroidBehavior:
 
     def test_metal_asteroid_min_size_destroyed_first_hit(self, sprite_groups):
         """Test small metal asteroid is destroyed on first hit"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MIN_RADIUS, ASTEROID_TYPE_METAL)
         asteroid_group.add(asteroid)
@@ -157,9 +165,10 @@ class TestMetalAsteroidBehavior:
 
 
 class TestIceAsteroidBehavior:
+    """Tests for Ice Asteroid Behavior."""
     def test_ice_asteroid_splits_with_higher_velocity(self, sprite_groups):
         """Test ice asteroids split with higher velocity (slippery)"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_ICE)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -180,7 +189,7 @@ class TestIceAsteroidBehavior:
 
     def test_ice_asteroid_splits_into_two(self, sprite_groups):
         """Test ice asteroids still split into 2 pieces"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_ICE)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -192,9 +201,10 @@ class TestIceAsteroidBehavior:
 
 
 class TestCrystalAsteroidBehavior:
+    """Tests for Crystal Asteroid Behavior."""
     def test_crystal_asteroid_splits_into_three(self, sprite_groups):
         """Test crystal asteroids split into 3 pieces"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_CRYSTAL)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -211,7 +221,7 @@ class TestCrystalAsteroidBehavior:
 
     def test_crystal_asteroids_inherit_type(self, sprite_groups):
         """Test crystal asteroids inherit crystal type when split"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_CRYSTAL)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -224,7 +234,7 @@ class TestCrystalAsteroidBehavior:
 
     def test_crystal_asteroids_spread_evenly(self, sprite_groups):
         """Test crystal asteroids split in different directions"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_CRYSTAL)
         asteroid.velocity = pygame.Vector2(50, 0)  # Moving right
@@ -240,9 +250,10 @@ class TestCrystalAsteroidBehavior:
 
 
 class TestAsteroidTypeInheritance:
+    """Tests for Asteroid Type Inheritance."""
     def test_normal_asteroid_children_inherit_type(self, sprite_groups):
         """Test normal asteroid children inherit normal type"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_NORMAL)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -254,7 +265,7 @@ class TestAsteroidTypeInheritance:
 
     def test_ice_asteroid_children_inherit_type(self, sprite_groups):
         """Test ice asteroid children inherit ice type"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_ICE)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -266,7 +277,7 @@ class TestAsteroidTypeInheritance:
 
     def test_metal_asteroid_children_inherit_type(self, sprite_groups):
         """Test metal asteroid children inherit metal type"""
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS, ASTEROID_TYPE_METAL)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -282,11 +293,12 @@ class TestAsteroidTypeInheritance:
 
 
 class TestAsteroidFieldSpawning:
+    """Tests for Asteroid Field Spawning."""
     def test_asteroid_field_spawns_different_types(self, sprite_groups):
         """Test asteroid field can spawn different types"""
         from modul.asteroidfield import AsteroidField
 
-        asteroid_group, powerup_group = sprite_groups
+        asteroid_group, _powerup_group = sprite_groups
         field = AsteroidField()
 
         # Spawn multiple asteroids and check types

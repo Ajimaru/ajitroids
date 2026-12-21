@@ -1,5 +1,8 @@
 """Tests for particle effects and particle behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 import pygame
 import pytest
 
@@ -16,6 +19,7 @@ def init_pygame():
 
 
 class TestParticle:
+    """Tests for Particle."""
     def test_particle_initialization(self):
         """Test particle initialization"""
         particle = Particle(100, 200, "red")
@@ -52,6 +56,7 @@ class TestParticle:
         group = pygame.sprite.Group()
 
         class TestParticle(Particle):
+            """Tests for Particle."""
             containers = (group,)
 
         particle = TestParticle(100, 100, "red")
@@ -72,6 +77,7 @@ class TestParticle:
         group = pygame.sprite.Group()
 
         class TestParticle(Particle):
+            """Tests for Particle."""
             containers = (group,)
 
         particle = TestParticle(50, 60, "cyan")
@@ -82,6 +88,7 @@ class TestParticle:
         group = pygame.sprite.Group()
 
         class TestParticle(Particle):
+            """Tests for Particle."""
             containers = (group,)
 
         initial_count = len(group)
@@ -101,6 +108,7 @@ class TestParticle:
         group = pygame.sprite.Group()
 
         class TestParticle(Particle):
+            """Tests for Particle."""
             containers = (group,)
 
         initial_count = len(group)

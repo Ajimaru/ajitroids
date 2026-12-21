@@ -1,5 +1,8 @@
 """Tests for the Sounds system and sound loading."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -30,7 +33,7 @@ class TestSounds:
         with patch('pygame.mixer.init') as mock_init, \
              patch('pygame.mixer.Sound'), \
              patch('pygame.mixer.music'):
-            sounds = Sounds()
+            Sounds()
             mock_init.assert_called_once_with(44100, -16, 2, 2048)
 
     def test_sounds_loads_shoot_sound(self, mock_pygame):

@@ -1,11 +1,11 @@
 """Utilities for mapping actions to input bindings and keycodes."""
 
-from typing import Optional
 import pygame
+
 from modul import settings as settings_mod
 
 
-def key_name_to_keycode(name: str) -> Optional[int]:
+def key_name_to_keycode(name: str) -> int | None:
     """Convert a readable pygame key name (e.g. 'K_SPACE' or 'space')
     to a pygame key constant.
     """
@@ -47,7 +47,7 @@ _DEFAULT_ACTION_TO_KEY = {
 }
 
 
-def get_action_keycode(action: str) -> Optional[int]:
+def get_action_keycode(action: str) -> int | None:
     """Get the pygame keycode for an action using current settings when
     available; otherwise fall back to defaults.
     """
@@ -64,7 +64,7 @@ def get_action_keycode(action: str) -> Optional[int]:
     return None
 
 
-def get_action_binding(action: str) -> Optional[str]:
+def get_action_binding(action: str) -> str | None:
     """Return raw readable binding (keyboard name or JOY... string)
     for the given action.
     """

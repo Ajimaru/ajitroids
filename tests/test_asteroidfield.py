@@ -1,5 +1,8 @@
 """Tests for asteroid field generation and behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 import pygame
 import pytest
 
@@ -26,6 +29,7 @@ def asteroid_group():
 
 
 class TestAsteroidField:
+    """Tests for Asteroid Field."""
     def test_asteroidfield_initialization(self):
         """Test AsteroidField initialization"""
         field = AsteroidField()
@@ -123,7 +127,7 @@ class TestAsteroidField:
         """Test multiple update cycles"""
         field = AsteroidField()
 
-        for i in range(10):
+        for _i in range(10):
             field.update(0.5)
 
         # Timer should have cycled

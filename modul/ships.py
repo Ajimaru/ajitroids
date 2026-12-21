@@ -3,7 +3,9 @@
 import json
 import math
 import os
+
 import pygame
+
 try:
     from modul.i18n import gettext
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - fallback when i18n unavailable
@@ -125,9 +127,12 @@ class ShipManager:
                 ship_key = "tank"
             elif difficulty == "hard":
                 ship_key = "destroyer"
-            if ship_key and not self.ships[ship_key]["unlocked"]:
-                if self.unlock_ship_with_notification(ship_key, notification_callback):
-                    unlocked_any = True
+            if (
+                ship_key
+                and not self.ships[ship_key]["unlocked"]
+                and self.unlock_ship_with_notification(ship_key, notification_callback)
+            ):
+                unlocked_any = True
         return unlocked_any
 
     def get_ship_data(self, ship_id):
@@ -175,7 +180,7 @@ class ShipRenderer:
     @staticmethod
     def draw_ship(screen, x, y, rotation, ship_type, scale=1.0, color=(255, 255, 255)):
         """Draw the specified `ship_type` at position with rotation and color."""
-        if ship_type == "triangle" or ship_type == "standard":
+        if ship_type in ("triangle", "standard"):
             ShipRenderer.draw_triangle_ship(screen, x, y, rotation, scale, color)
         elif ship_type == "arrow":
             ShipRenderer.draw_arrow_ship(screen, x, y, rotation, scale, color)

@@ -1,6 +1,7 @@
 """Projectile (Shot) implementation used by the player and enemies."""
 
 import pygame
+
 import modul.constants as C
 from modul.circleshape import CircleShape
 
@@ -63,7 +64,7 @@ class Shot(CircleShape):
         if self.lifetime <= 0:
             self.kill()
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw shot on screen."""
         if self.shot_type == C.WEAPON_LASER:
             # Guard against zero-length velocity before normalizing
@@ -75,10 +76,10 @@ class Shot(CircleShape):
             end_pos = self.position + direction * 20
             pos_tuple = (int(self.position[0]), int(self.position[1]))
             end_pos_tuple = (int(end_pos[0]), int(end_pos[1]))
-            pygame.draw.line(screen, self.color, pos_tuple, end_pos_tuple, 3)
+            pygame.draw.line(surface, self.color, pos_tuple, end_pos_tuple, 3)
         elif self.shot_type == C.WEAPON_MISSILE:
             pos_tuple = (int(self.position[0]), int(self.position[1]))
-            pygame.draw.circle(screen, self.color, pos_tuple, self.radius)
+            pygame.draw.circle(surface, self.color, pos_tuple, self.radius)
 
             # Guard against zero-length velocity before normalizing
             if self.velocity.length() > 0:
@@ -87,11 +88,11 @@ class Shot(CircleShape):
                 tail_dir = pygame.Vector2(0, 1)
             tail_end = self.position - tail_dir * 8
             tail_end_tuple = (int(tail_end[0]), int(tail_end[1]))
-            pygame.draw.line(screen, (255, 128, 0), pos_tuple, tail_end_tuple, 2)
+            pygame.draw.line(surface, (255, 128, 0), pos_tuple, tail_end_tuple, 2)
         else:
             pos_tuple = (int(self.position[0]), int(self.position[1]))
-            pygame.draw.circle(screen, self.color, pos_tuple, self.radius)
-        self.draw_collision_debug(screen)
+            pygame.draw.circle(surface, self.color, pos_tuple, self.radius)
+        self.draw_collision_debug(surface)
 
     def seek_target(self, dt):
         """Seek nearest target for homing."""

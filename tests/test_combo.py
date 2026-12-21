@@ -1,5 +1,8 @@
 """Tests for the kill-chain combo tracker."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 import pytest
 
 from modul.combo import ComboTracker
@@ -128,6 +131,7 @@ class TestComboTracker:
 
 @pytest.mark.parametrize("reset", [False, True])
 def test_asteroid_count_uses_shared_chain(reset):
+    """Asteroid kills are counted within the shared combo chain."""
     combo = ComboTracker()
     combo.register_kill(asteroid=True)
     combo.update(combo.window / 2)

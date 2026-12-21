@@ -14,8 +14,9 @@ import time
 import wave
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+
 import pygame
+
 try:
     import pyttsx3 as ttsdriver
     TTS_AVAILABLE = True
@@ -61,7 +62,7 @@ class DynamicMusicSystem:
         self.last_transition = 0.0
         self.enabled = True
         # Track currently loaded to avoid reloading an identical file
-        self.current_track: Optional[str] = None
+        self.current_track: str | None = None
 
     def calculate_intensity(self, asteroids_count: int, enemies_count: int,
                           boss_active: bool, score: int, level: int) -> IntensityLevel:
@@ -79,10 +80,9 @@ class DynamicMusicSystem:
         # Determine intensity level
         if intensity_score >= 30:
             return IntensityLevel.INTENSE
-        elif intensity_score >= 15:
+        if intensity_score >= 15:
             return IntensityLevel.NORMAL
-        else:
-            return IntensityLevel.CALM
+        return IntensityLevel.CALM
 
     def update(self, dt: float, asteroids_count: int, enemies_count: int,
                boss_active: bool, score: int, level: int, asset_path_func) -> bool:
@@ -138,8 +138,8 @@ class VoiceAnnouncement:
 
     def __init__(self):
         """Initialize voice announcement system."""
-        self.announcement_queue: List[Tuple[str, float]] = []  # (text, priority)
-        self.current_announcement: Optional[str] = None
+        self.announcement_queue: list[tuple[str, float]] = []  # (text, priority)
+        self.current_announcement: str | None = None
         self.announcement_timer = 0.0
         self.min_announcement_gap = 1.5  # Minimum seconds between announcements
         self.last_announcement_time = 0.0
@@ -186,7 +186,7 @@ class VoiceAnnouncement:
         }
 
         # Announcement sounds (text-to-speech or pre-recorded)
-        self.announcement_sounds: Dict[str, Optional[pygame.mixer.Sound]] = {}
+        self.announcement_sounds: dict[str, pygame.mixer.Sound | None] = {}
 
         # Initialize TTS engine if available
         if TTS_AVAILABLE:
@@ -250,7 +250,7 @@ class VoiceAnnouncement:
                 event_type, _ = self.announcement_queue.pop(0)
                 self._play_announcement(event_type)
 
-    def get_current_announcement(self) -> Optional[str]:
+    def get_current_announcement(self) -> str | None:
         """Get current announcement text for display"""
         return self.current_announcement
 
@@ -312,7 +312,7 @@ class VoiceAnnouncement:
 
         return result.returncode == 0 and os.path.exists(target)
 
-    def _generate_voice_files(self, jobs: Dict[str, str]) -> Dict[str, bool]:
+    def _generate_voice_files(self, jobs: dict[str, str]) -> dict[str, bool]:
         """Generate several voice files, mapping {text: output_path}.
 
         All jobs are queued and flushed with a single `runAndWait()`. The
@@ -539,7 +539,7 @@ class SoundThemeManager:
         """Get the current sound theme"""
         return self.current_theme
 
-    def get_available_themes(self) -> List[SoundTheme]:
+    def get_available_themes(self) -> list[SoundTheme]:
         """Get list of available sound themes"""
         return list(self.theme_mappings.keys())
 
@@ -585,7 +585,7 @@ class AudioEnhancementManager:
         """Trigger a voice announcement"""
         self.voice_announcements.trigger(event_type, priority)
 
-    def get_announcement_text(self) -> Optional[str]:
+    def get_announcement_text(self) -> str | None:
         """Get current announcement text for display"""
         return self.voice_announcements.get_current_announcement()
 

@@ -88,20 +88,20 @@ if shot.collides_with(asteroid):
 Ajitroids features four distinct asteroid types, each with unique properties and
 behaviors:
 
-**Normal Asteroids (White)**
+#### Normal Asteroids (White)
 
 - Standard asteroids with balanced properties
 - Split into 2 pieces when destroyed
 - Most common type (50% spawn rate)
 
-**Ice Asteroids (Light Blue)**
+#### Ice Asteroids (Light Blue)
 
 - Slippery and fast-moving
 - Split into 2 pieces with 1.4x velocity multiplier
 - Harder to predict trajectory after splitting
 - Spawn rate: 20%
 
-**Metal Asteroids (Gray)**
+#### Metal Asteroids (Gray)
 
 - Reinforced and tough
 - Require 2 hits to destroy
@@ -109,7 +109,7 @@ behaviors:
 - Split into 2 pieces on final hit
 - Spawn rate: 15%
 
-**Crystal Asteroids (Purple)**
+#### Crystal Asteroids (Purple)
 
 - Brittle and shatter dramatically
 - Split into 3 pieces instead of 2

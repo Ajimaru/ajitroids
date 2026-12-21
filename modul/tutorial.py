@@ -1,6 +1,7 @@
 """Tutorial screens and tutorial page management."""
 
 import pygame
+
 import modul.constants as C
 
 # Ensure `MenuStarfield` is available at module level so tests can patch it
@@ -26,7 +27,7 @@ except (ImportError, ModuleNotFoundError):  # pragma: no cover - provide minimal
         @staticmethod
         def get_action_keycode(_name):
             """Return None for keycodes when input utils are not available."""
-            return None
+            return
 
     input_utils = _InputUtilsStub()
 
@@ -207,13 +208,12 @@ class Tutorial:
             if event.type == pygame.KEYDOWN:
                 if self.should_go_back(event):
                     return "back"
-                elif event.key == pygame.K_LEFT or event.key == pygame.K_a:
+                if event.key in (pygame.K_LEFT, pygame.K_a):
                     if not self.transitioning:
                         self.previous_page()
 
-                elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
-                    if not self.transitioning:
-                        self.next_page()
+                elif event.key in (pygame.K_RIGHT, pygame.K_d) and not self.transitioning:
+                    self.next_page()
 
         return None
 

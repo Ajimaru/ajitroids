@@ -1,16 +1,31 @@
 """Tests for Player class behavior and mechanics."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import MagicMock, patch
 
 import pygame
 import pytest
 
-from modul.constants import (INVINCIBILITY_TIME, LASER_AMMO, MISSILE_AMMO,
-                             PLAYER_RADIUS, RAPID_FIRE_COOLDOWN,
-                             RAPID_FIRE_DURATION, SCREEN_HEIGHT, SCREEN_WIDTH,
-                             SHIELD_DURATION, SHOTGUN_AMMO, SPEED_BOOST_DURATION,
-                             TRIPLE_SHOT_DURATION, WEAPON_LASER,
-                             WEAPON_MISSILE, WEAPON_SHOTGUN, WEAPON_STANDARD)
+from modul.constants import (
+    INVINCIBILITY_TIME,
+    LASER_AMMO,
+    MISSILE_AMMO,
+    PLAYER_RADIUS,
+    RAPID_FIRE_COOLDOWN,
+    RAPID_FIRE_DURATION,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+    SHIELD_DURATION,
+    SHOTGUN_AMMO,
+    SPEED_BOOST_DURATION,
+    TRIPLE_SHOT_DURATION,
+    WEAPON_LASER,
+    WEAPON_MISSILE,
+    WEAPON_SHOTGUN,
+    WEAPON_STANDARD,
+)
 from modul.player import Player
 
 
@@ -406,10 +421,9 @@ class TestPlayer:
         player.shoot_timer = 0
         player.triple_shot_active = True
 
-        with patch.object(player, 'sounds', MagicMock()):
-            with patch.object(player, 'fire_triple_shot') as mock_triple:
-                player.shoot()
-                mock_triple.assert_called_once()
+        with patch.object(player, 'sounds', MagicMock()), patch.object(player, 'fire_triple_shot') as mock_triple:
+            player.shoot()
+            mock_triple.assert_called_once()
 
     def test_player_shoot_laser(self, mock_pygame):
         """Test shooting laser weapon"""

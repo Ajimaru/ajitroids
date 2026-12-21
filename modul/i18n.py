@@ -1,8 +1,9 @@
 """Simple i18n helper for loading localized strings from JSON files."""
 
 import json
-import os
 import logging
+import os
+
 # Try to import the runtime settings module once at import time. Keep the
 # reference optional to avoid repeated dynamic imports inside `gettext()` and
 # to satisfy linters complaining about imports outside top-level (C0415).

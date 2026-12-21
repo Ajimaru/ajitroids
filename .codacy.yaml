@@ -1,0 +1,29 @@
+---
+# Codacy configuration. Only the copy on the default branch (main) decides the
+# repository grade; pull requests that touch this file are analysed with it too.
+
+# One-off maintenance helpers from January 2026 (docstring insertion, merge
+# hunk resolution, test clean-up). They are kept for reference, are not shipped
+# and are not called by CI. The scripts that are in use (check_locales.py,
+# soak_game.py, generate-diagrams.sh) stay analysed.
+exclude_paths:
+  - "scripts/add_missing_docstrings.py"
+  - "scripts/add_modul_docstrings.py"
+  - "scripts/auto_resolve_docstring_conflicts.py"
+  - "scripts/auto_resolve_safe_hunks.py"
+  - "scripts/fix_constants_imports.py"
+  - "scripts/mark_broad_excepts.py"
+  - "scripts/rename_unused_test_args.py"
+
+# Security scanners flag every pytest `assert` as a finding. Tests are skipped
+# for these tools only; Pylint, Ruff and Lizard still analyse them.
+engines:
+  bandit:
+    exclude_paths:
+      - "tests/**"
+  prospector:
+    exclude_paths:
+      - "tests/**"
+  opengrep:
+    exclude_paths:
+      - "tests/**"

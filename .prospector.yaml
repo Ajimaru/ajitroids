@@ -1,0 +1,6 @@
+---
+# Prospector bundles its own Bandit run. Bandit already runs as a separate tool
+# (configured in bandit.yaml), so the bundled one only duplicates findings and
+# ignores the skips documented there.
+bandit:
+  run: false

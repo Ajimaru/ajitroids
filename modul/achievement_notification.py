@@ -1,8 +1,11 @@
 """Achievement notification visuals and manager."""
 
 import time
+
 import pygame
+
 import modul.constants as C
+
 try:
     from modul.i18n import gettext
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - fallback when i18n unavailable

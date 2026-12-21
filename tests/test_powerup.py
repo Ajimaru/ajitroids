@@ -1,10 +1,12 @@
 """Tests for PowerUp class and behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 import pygame
 import pytest
 
-from modul.constants import (POWERUP_COLORS, POWERUP_LIFETIME, POWERUP_RADIUS,
-                             POWERUP_TYPES)
+from modul.constants import POWERUP_COLORS, POWERUP_LIFETIME, POWERUP_RADIUS, POWERUP_TYPES
 from modul.powerup import PowerUp
 
 
@@ -26,7 +28,9 @@ def powerup_group():
 
 
 class TestPowerUp:
+    """Tests for Power Up."""
     def test_powerup_type(self):
+        """A power-up keeps its type and position."""
         powerup = PowerUp(10, 20, "shield")
         assert powerup.type == "shield"
         assert powerup.position.x == 10

@@ -2,7 +2,10 @@
 
 import math
 import random
+from typing import ClassVar
+
 import pygame
+
 import modul.constants as C
 from modul.circleshape import CircleShape
 from modul.particle import Particle
@@ -15,7 +18,7 @@ class Boss(CircleShape):
 
     # Attack rotation per boss type. Each entry is cycled through by
     # `attack_pattern`, so types differ in how they pressure the player.
-    ATTACK_PATTERNS = {
+    ATTACK_PATTERNS: ClassVar[dict[str, tuple[str, ...]]] = {
         "sentinel": ("circle", "spiral", "targeted"),
         "spiral": ("spiral", "spiral", "circle"),
         "hunter": ("targeted", "targeted", "circle"),
@@ -23,9 +26,9 @@ class Boss(CircleShape):
     }
 
     # Visual signature per boss type.
-    SATELLITES = {"sentinel": 3, "spiral": 6, "hunter": 4, "bulwark": 8}
-    SATELLITE_SCALE = {"sentinel": 0.2, "spiral": 0.15, "hunter": 0.18, "bulwark": 0.26}
-    SATELLITE_ORBIT = {"sentinel": 1.2, "spiral": 1.45, "hunter": 1.1, "bulwark": 1.3}
+    SATELLITES: ClassVar[dict[str, int]] = {"sentinel": 3, "spiral": 6, "hunter": 4, "bulwark": 8}
+    SATELLITE_SCALE: ClassVar[dict[str, float]] = {"sentinel": 0.2, "spiral": 0.15, "hunter": 0.18, "bulwark": 0.26}
+    SATELLITE_ORBIT: ClassVar[dict[str, float]] = {"sentinel": 1.2, "spiral": 1.45, "hunter": 1.1, "bulwark": 1.3}
 
     def __init__(self, level, boss_type=None):
         """Initialize boss with level- and type-based stats."""
@@ -38,7 +41,7 @@ class Boss(CircleShape):
         self.boss_type = boss_type
         base_health = C.BOSS_BASE_HEALTH + (self.boss_level - 1) * C.BOSS_HEALTH_PER_LEVEL
         health_scale = C.BOSS_TYPE_HEALTH_SCALE.get(boss_type, 1.0)
-        self.max_health = max(1, int(round(base_health * health_scale)))
+        self.max_health = max(1, round(base_health * health_scale))
         self.health = self.max_health
         self.color = C.BOSS_TYPE_COLORS.get(boss_type, C.BOSS_COLOR)
         self.move_speed = C.BOSS_MOVE_SPEED * C.BOSS_TYPE_SPEED_SCALE.get(boss_type, 1.0)
@@ -67,12 +70,12 @@ class Boss(CircleShape):
             self.death_timer += dt
             if self.death_timer >= C.BOSS_DEATH_DURATION:
                 self.kill()
-                return
+                return None
             if not self.death_particles_emitted:
                 for _ in range(50):
                     Particle.create_asteroid_explosion(self.position.x, self.position.y)
                 self.death_particles_emitted = True
-            return
+            return None
         self.rotation += 20 * dt
         self.pulse_timer += dt
         if self.hit_flash > 0:
@@ -191,14 +194,14 @@ class Boss(CircleShape):
             return True
         return False
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw the boss with health bar."""
         color = self.color
         if self.hit_flash > 0:
             color = (255, 255, 255)
-        self._draw_boss_shape(screen, color)
-        self._draw_health_bar(screen)
-        self.draw_collision_debug(screen)
+        self._draw_boss_shape(surface, color)
+        self._draw_health_bar(surface)
+        self.draw_collision_debug(surface)
 
     def _draw_boss_shape(self, screen, color):
         """Draw the boss's visual shape."""

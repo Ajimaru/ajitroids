@@ -1,6 +1,8 @@
 """Help screen showing keyboard shortcuts and game information."""
 import pygame
+
 from modul.constants import SCREEN_HEIGHT, SCREEN_WIDTH
+
 try:
     from modul import input_utils  # type: ignore
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - provide minimal stub for tests
@@ -8,7 +10,7 @@ except (ImportError, ModuleNotFoundError):  # pragma: no cover - provide minimal
         @staticmethod
         def get_action_keycode(_name):
             """Stub for get_action_keycode; returns None."""
-            return None
+            return
 
     input_utils = _InputUtilsStub()
 try:

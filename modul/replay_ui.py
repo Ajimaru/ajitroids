@@ -1,14 +1,21 @@
 """Replay UI for listing and playing back replays."""
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pygame
 
-from modul.constants import (MENU_BACKGROUND_ALPHA, MENU_ITEM_FONT_SIZE,
-                             MENU_SELECTED_COLOR, MENU_TITLE_COLOR,
-                             MENU_TITLE_FONT_SIZE, MENU_TRANSITION_SPEED,
-                             MENU_UNSELECTED_COLOR, SCREEN_HEIGHT,
-                             SCREEN_WIDTH)
+from modul.constants import (
+    MENU_BACKGROUND_ALPHA,
+    MENU_ITEM_FONT_SIZE,
+    MENU_SELECTED_COLOR,
+    MENU_TITLE_COLOR,
+    MENU_TITLE_FONT_SIZE,
+    MENU_TRANSITION_SPEED,
+    MENU_UNSELECTED_COLOR,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+)
 from modul.replay_system import ReplayManager, ReplayPlayer
+
 try:
     from modul.i18n import gettext
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - fallback when i18n unavailable
@@ -23,7 +30,7 @@ except (ImportError, ModuleNotFoundError):  # pragma: no cover - minimal stub fo
         @staticmethod
         def get_action_keycode(_name):
             """Return None as a placeholder for mapped keycodes in tests."""
-            return None
+            return
 
     input_utils = _InputUtilsStub()
 
@@ -122,7 +129,7 @@ class ReplayListMenu:
 
                 # Format timestamp
                 timestamp = metadata.get('start_time', 0)
-                date_str = datetime.fromtimestamp(timestamp).strftime(
+                date_str = datetime.fromtimestamp(timestamp, tz=timezone.utc).astimezone().strftime(
                     '%Y-%m-%d %H:%M'
                 )
 
@@ -199,7 +206,7 @@ class ReplayViewer:
                 if (pause_key is not None and event.key == pause_key) or event.key == pygame.K_ESCAPE:
                     self.replay_player.stop_playback()
                     return "back"
-                elif (shoot_key is not None and event.key == shoot_key) or event.key == pygame.K_SPACE:
+                if (shoot_key is not None and event.key == shoot_key) or event.key == pygame.K_SPACE:
                     self.replay_player.toggle_pause()
                 elif event.key == pygame.K_LEFT:
                     self.replay_player.skip_backward(5.0)
@@ -277,7 +284,7 @@ class ReplayViewer:
         try:
             # Defensive formatting: if the template doesn't accept 'speed', fall back
             speed_text = template.format(speed=self.replay_player.playback_speed)
-        except Exception:
+        except (KeyError, IndexError, ValueError):
             # Fallback to a safe default that includes the numeric speed
             speed_text = f"{self.replay_player.playback_speed}x"
         speed_surf = self.small_font.render(speed_text, True, (200, 200, 200))

@@ -1,13 +1,16 @@
 """Tests for highscore manager and displays."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 import json
 import os
 import sys
+
 import pygame
 import pytest
 
-from modul.constants import (HIGHSCORE_FILE, HIGHSCORE_MAX_ENTRIES,
-                             HIGHSCORE_NAME_LENGTH)
+from modul.constants import HIGHSCORE_FILE, HIGHSCORE_MAX_ENTRIES, HIGHSCORE_NAME_LENGTH
 from modul.highscore import HighscoreDisplay, HighscoreInput, HighscoreManager
 
 
@@ -36,12 +39,15 @@ def clean_highscore_file(tmp_path, monkeypatch):
 
 
 class TestHighscoreManager:
+    """Tests for Highscore Manager."""
     def test_highscore_add(self):
+        """An added score appears in the ranking."""
         hs = HighscoreManager()
         hs.add_highscore("Player1", 99999)
         assert any(entry["score"] == 99999 for entry in hs.highscores)
 
     def test_highscore_order(self):
+        """Scores are ranked from highest to lowest."""
         hs = HighscoreManager()
         hs.add_highscore("A", 10000)
         hs.add_highscore("B", 20000)
@@ -61,7 +67,7 @@ class TestHighscoreManager:
             {"name": "AAA", "score": 5000},
             {"name": "BBB", "score": 3000}
         ]
-        with open(HIGHSCORE_FILE, "w") as f:
+        with open(HIGHSCORE_FILE, "w", encoding="utf-8") as f:
             json.dump(data, f)
 
         manager = HighscoreManager()
@@ -84,7 +90,7 @@ class TestHighscoreManager:
         manager.save_highscores()
 
         # Verify saved
-        with open(HIGHSCORE_FILE, "r") as f:
+        with open(HIGHSCORE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
         assert len(data) == 1
         assert data[0]["name"] == "TST"
@@ -183,7 +189,7 @@ class TestHighscoreManager:
     def test_highscore_load_error_handling(self, clean_highscore_file):
         """Test error handling when loading corrupted file"""
         # Create corrupted file
-        with open(HIGHSCORE_FILE, "w") as f:
+        with open(HIGHSCORE_FILE, "w", encoding="utf-8") as f:
             f.write("invalid json {")
 
         manager = HighscoreManager()
@@ -192,6 +198,7 @@ class TestHighscoreManager:
 
 
 class TestHighscoreInput:
+    """Tests for Highscore Input."""
     def test_highscore_input_initialization(self):
         """Test HighscoreInput initialization"""
         input_handler = HighscoreInput(1000)
@@ -433,6 +440,7 @@ class TestHighscoreDisplay:
 
 @pytest.mark.parametrize("mode", ["survival", "time_attack"])
 def test_mode_rankings_preserve_legacy_scores(clean_highscore_file, mode):
+    """Filling a mode ranking leaves the classic scores untouched."""
     manager = HighscoreManager()
     legacy = manager.scores_for_mode()[:]
     for score in range(HIGHSCORE_MAX_ENTRIES + 2):
@@ -447,6 +455,7 @@ def test_mode_rankings_preserve_legacy_scores(clean_highscore_file, mode):
 
 
 def test_highscore_display_switches_mode(clean_highscore_file):
+    """The right arrow key switches the displayed mode."""
     display = HighscoreDisplay(HighscoreManager())
     display.update(0.1, [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RIGHT)])
     assert display.mode == "survival"

@@ -1,13 +1,21 @@
 """Tests for powerup effects and interactions with player."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import patch
 
 import pygame
 import pytest
 
-from modul.constants import (RAPID_FIRE_DURATION, SHIELD_DURATION,
-                             TRIPLE_SHOT_DURATION, WEAPON_LASER,
-                             WEAPON_MISSILE, WEAPON_SHOTGUN)
+from modul.constants import (
+    RAPID_FIRE_DURATION,
+    SHIELD_DURATION,
+    TRIPLE_SHOT_DURATION,
+    WEAPON_LASER,
+    WEAPON_MISSILE,
+    WEAPON_SHOTGUN,
+)
 from modul.player import Player
 
 

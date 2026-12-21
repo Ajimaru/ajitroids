@@ -12,18 +12,20 @@ Usage:
 Output:
     .logs/<MenuClassName>.png
 """
-import os
+import importlib
 import inspect
 import logging
+import os
 import pkgutil
-import importlib
+
 import pygame
+
 import modul
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
 try:
-    from modul.constants import SCREEN_WIDTH, SCREEN_HEIGHT
+    from modul.constants import SCREEN_HEIGHT, SCREEN_WIDTH
 except ImportError:
     SCREEN_WIDTH, SCREEN_HEIGHT = 800, 600
 
@@ -273,12 +275,12 @@ def build_hierarchy_and_render(classes):
             surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
             surface.fill((0, 0, 0))
             if inst is not None:
-                if hasattr(inst, "activate") and callable(getattr(inst, "activate")):
+                if hasattr(inst, "activate") and callable(inst.activate):
                     try:
                         inst.activate()
                     except (AttributeError, TypeError) as e:
                         logger.warning("Activate failed for %s: %s", name, e)
-                if hasattr(inst, "draw") and callable(getattr(inst, "draw")):
+                if hasattr(inst, "draw") and callable(inst.draw):
                     try:
                         inst.draw(surface)
                     except (AttributeError, TypeError) as e:
@@ -286,8 +288,8 @@ def build_hierarchy_and_render(classes):
             pygame.image.save(surface, out)
             logger.info("Wrote %s", out)
             rendered.add(name)
-        except (pygame.error, OSError) as e:
-            logger.exception("Failed rendering %s: %s", name, e)
+        except (pygame.error, OSError):
+            logger.exception("Failed rendering %s", name)
 
     # write manifest into OUT_DIR
     manifest_path = os.path.join(OUT_DIR, "menus_manifest.md")

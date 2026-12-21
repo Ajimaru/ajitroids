@@ -1,7 +1,9 @@
 """Projectile class used by Boss entities."""
 
 import math
+
 import pygame
+
 import modul.constants as C
 from modul.circleshape import CircleShape
 
@@ -57,11 +59,11 @@ class BossProjectile(CircleShape):
         ):
             self.kill()
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw the projectile based on its type."""
         if self.type == "normal":
-            pygame.draw.circle(screen, self.color, self.position, self.radius)
-            pygame.draw.circle(screen, (255, 255, 255), self.position, self.radius * 0.7, 1)
+            pygame.draw.circle(surface, self.color, self.position, self.radius)
+            pygame.draw.circle(surface, (255, 255, 255), self.position, self.radius * 0.7, 1)
         elif self.type == "homing":
             points = []
             for i in range(4):
@@ -69,9 +71,9 @@ class BossProjectile(CircleShape):
                 points.append(
                     (self.position.x + math.cos(angle) * self.radius, self.position.y + math.sin(angle) * self.radius)
                 )
-            pygame.draw.polygon(screen, self.color, points)
+            pygame.draw.polygon(surface, self.color, points)
         elif self.type == "explosive":
-            pygame.draw.circle(screen, self.color, self.position, self.radius)
-            pygame.draw.circle(screen, (255, 255, 255), self.position, self.radius * 0.7, 1)
-            pygame.draw.circle(screen, (255, 255, 255), self.position, self.radius * 0.4, 1)
-        self.draw_collision_debug(screen)
+            pygame.draw.circle(surface, self.color, self.position, self.radius)
+            pygame.draw.circle(surface, (255, 255, 255), self.position, self.radius * 0.7, 1)
+            pygame.draw.circle(surface, (255, 255, 255), self.position, self.radius * 0.4, 1)
+        self.draw_collision_debug(surface)
