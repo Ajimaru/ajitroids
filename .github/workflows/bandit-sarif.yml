@@ -33,9 +33,9 @@ jobs:
       - name: Run Bandit
         # `|| true` on purpose: findings belong in the Security tab, not in a
         # red build. The upload step below is what surfaces them.
-        # -c .bandit.yaml skips B311 (see that file for why).
+        # -c bandit.yaml skips B311 (see that file for why).
         run: |
-          bandit -c .bandit.yaml -r modul/ main.py -f sarif -o bandit.sarif || true
+          bandit -c bandit.yaml -r modul/ main.py -f sarif -o bandit.sarif || true
 
       - name: Upload SARIF to GitHub Security tab
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

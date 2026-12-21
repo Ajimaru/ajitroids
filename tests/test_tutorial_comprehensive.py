@@ -1,5 +1,8 @@
 """Tests for the tutorial screens and tutorial content."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 from unittest.mock import Mock, patch
 
 import pygame
@@ -25,6 +28,7 @@ def mock_screen():
 
 
 class TestTutorial:
+    """Tests for Tutorial."""
     def test_tutorial_initialization(self):
         """Test Tutorial initializes correctly"""
         tutorial = Tutorial()
@@ -389,7 +393,7 @@ class TestTutorial:
             pygame.event.Event(pygame.KEYDOWN, key=pygame.K_a),
             pygame.event.Event(pygame.KEYDOWN, key=pygame.K_d),
         ]
-        result = tutorial.update(0.1, events)
+        tutorial.update(0.1, events)
 
     def test_tutorial_fonts_initialized(self):
         """Test fonts are properly initialized"""
@@ -514,7 +518,7 @@ class TestTutorial:
     def test_tutorial_navigation_first_to_last(self):
         """Test navigation from first to last page"""
         tutorial = Tutorial()
-        for i in range(len(tutorial.pages) - 1):
+        for _ in range(len(tutorial.pages) - 1):
             tutorial.next_page()
             tutorial.update(0.5, [])
         assert tutorial.current_page == len(tutorial.pages) - 1
@@ -523,7 +527,7 @@ class TestTutorial:
         """Test navigation from last to first page"""
         tutorial = Tutorial()
         tutorial.current_page = len(tutorial.pages) - 1
-        for i in range(len(tutorial.pages) - 1):
+        for _i in range(len(tutorial.pages) - 1):
             tutorial.previous_page()
             tutorial.update(0.5, [])
         assert tutorial.current_page == 0
@@ -588,7 +592,7 @@ class TestTutorial:
         tutorial = Tutorial()
         event1 = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RIGHT)
         event2 = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE)
-        result = tutorial.update(0.1, [event1, event2])
+        tutorial.update(0.1, [event1, event2])
 
     def test_tutorial_screen_content_positions(self, mock_screen):
         """Test content is drawn at correct positions"""

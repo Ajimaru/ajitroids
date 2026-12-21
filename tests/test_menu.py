@@ -34,6 +34,7 @@ def test_menu_select_index():
 
 
 def test_menu_add_and_select_item():
+    """Added items can be selected in order."""
     menu = Menu(title="Test")
     menu.add_item("Start", "start")
     menu.add_item("Optionen", "options")

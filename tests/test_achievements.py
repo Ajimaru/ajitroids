@@ -1,5 +1,8 @@
 """Tests for achievements and achievement system."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 import json
 import os
 import pathlib
@@ -165,7 +168,7 @@ class TestAchievementSystem:
 
         system.save_unlocked_achievements()
 
-        with open("achievements.json", "r") as f:
+        with open("achievements.json", "r", encoding="utf-8") as f:
             data = json.load(f)
 
         assert len(data) == 2
@@ -181,7 +184,7 @@ class TestAchievementSystem:
 
         # Should not create file or create empty file
         if os.path.exists("achievements.json"):
-            with open("achievements.json", "r") as f:
+            with open("achievements.json", "r", encoding="utf-8") as f:
                 data = json.load(f)
             assert len(data) == 0
 
@@ -198,7 +201,7 @@ class TestAchievementSystem:
         data = [
             {"name": "First Blood", "description": "Destroy your first asteroid.", "unlocked": True}
         ]
-        with open("achievements.json", "w") as f:
+        with open("achievements.json", "w", encoding="utf-8") as f:
             json.dump(data, f)
 
         system = AchievementSystem()
@@ -208,7 +211,7 @@ class TestAchievementSystem:
     def test_load_unlocked_achievements_corrupted_file(self, clean_achievements_file):
         """Test loading from corrupted file"""
         # Create corrupted file
-        with open("achievements.json", "w") as f:
+        with open("achievements.json", "w", encoding="utf-8") as f:
             f.write("invalid json {")
 
         system = AchievementSystem()
@@ -295,12 +298,14 @@ class TestAchievementSystem:
 
 
 def test_achievement_unlock():
+    """Unlocking an achievement marks it as unlocked."""
     system = AchievementSystem()
     system.unlock("First Blood")
     assert system.is_unlocked("First Blood")
 
 
 def test_achievement_not_unlocked():
+    """A fresh system reports achievements as locked."""
     system = AchievementSystem()
     assert not system.is_unlocked("Survivor")
 

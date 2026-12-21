@@ -1,11 +1,18 @@
 """Tests for audio enhancement features"""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=protected-access,unused-argument
+
 from unittest.mock import MagicMock, patch
 
-from modul.audio_enhancements import (AudioEnhancementManager,
-                                      DynamicMusicSystem, IntensityLevel,
-                                      SoundTheme, SoundThemeManager,
-                                      VoiceAnnouncement)
+from modul.audio_enhancements import (
+    AudioEnhancementManager,
+    DynamicMusicSystem,
+    IntensityLevel,
+    SoundTheme,
+    SoundThemeManager,
+    VoiceAnnouncement,
+)
 
 
 class TestDynamicMusicSystem:

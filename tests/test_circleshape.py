@@ -15,6 +15,7 @@ def init_pygame():
 
 
 class TestCircleShape:
+    """Tests for Circle Shape."""
     def test_circleshape_initialization(self):
         """Test CircleShape initialization"""
         shape = CircleShape(100, 200, 50)
@@ -79,6 +80,7 @@ class TestCircleShape:
         group = pygame.sprite.Group()
 
         class TestShape(CircleShape):
+            """Tests for Shape."""
             containers = (group,)
 
         shape = TestShape(50, 60, 20)

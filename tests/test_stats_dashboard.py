@@ -1,5 +1,8 @@
 """Tests for stats dashboard functionality."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import MagicMock
 
 import pygame

@@ -1,10 +1,9 @@
 """Module modul.tts — minimal module docstring."""
 
+import collections.abc
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import Optional
-import collections.abc
 
 try:
     import pyttsx3
@@ -73,10 +72,9 @@ class TTSManager:
                             "TTSManager.__init__: Failed to setProperty('voice', %r) on engine %r: %s",
                             getattr(selected, "id", ""), self.engine, exc, exc_info=True
                         )
-            except Exception as exc:  # pylint: disable=broad-exception-caught
-                self.logger.error(
-                    "TTSManager.__init__: Exception during TTS engine initialization (self.engine assignment): %s",
-                    exc, exc_info=True
+            except Exception:  # pylint: disable=broad-exception-caught
+                self.logger.exception(
+                    "TTSManager.__init__: Exception during TTS engine initialization (self.engine assignment)"
                 )
                 self.engine = None
 
@@ -91,7 +89,7 @@ class TTSManager:
                     else:
                         lang_str = str(lang)
                 except Exception as e:  # pylint: disable=broad-exception-caught
-                    logging.debug(
+                    self.logger.debug(
                         "TTS: Failed to decode language %r for voice %r: %s",
                         lang, getattr(voice, 'id', None), e
                     )
@@ -105,16 +103,16 @@ class TTSManager:
         try:
             with self._lock:
                 if not self.engine:
-                    logging.info("TTS fallback: %s", text)
+                    self.logger.info("TTS fallback: %s", text)
                     return
                 try:
                     self.engine.say(text)
                     self.engine.runAndWait()
                 except Exception:  # pylint: disable=broad-exception-caught
-                    logging.exception("TTS speak failed")
+                    self.logger.exception("TTS speak failed")
         except Exception:  # pylint: disable=broad-exception-caught
             # Ensure any unexpected errors in the worker are logged
-            logging.exception("TTS worker failed")
+            self.logger.exception("TTS worker failed")
 
     def speak(self, text: str):
         """Enqueue text for speech synthesis in background."""
@@ -125,8 +123,8 @@ class TTSManager:
             self._executor.submit(self._do_speak, text)
         except Exception:  # pylint: disable=broad-exception-caught
             # If executor submission fails, attempt fallback logging
-            logging.exception("TTS enqueue failed")
-            logging.info("TTS fallback: %s", text)
+            self.logger.exception("TTS enqueue failed")
+            self.logger.info("TTS fallback: %s", text)
 
     def list_voices(self):
         """Return a list of available voices from the underlying engine.
@@ -152,10 +150,10 @@ class TTSManager:
                 except Exception:  # pylint: disable=broad-exception-caught
                     continue
         except Exception:  # pylint: disable=broad-exception-caught
-            logging.exception("Failed to list TTS voices")
+            self.logger.exception("Failed to list TTS voices")
         return voices
 
-    def set_preferred_voice(self, voice_id: str, voice_language: Optional[str] = None):
+    def set_preferred_voice(self, voice_id: str, voice_language: str | None = None):
         """Set the preferred voice on the engine and update the manager state.
 
         Pass an empty string to revert to the engine default.
@@ -198,12 +196,12 @@ class TTSManager:
                     self.voice = voice_id
                     return True
                 except Exception:  # pylint: disable=broad-exception-caught
-                    logging.exception("Failed to set TTS voice")
+                    self.logger.exception("Failed to set TTS voice")
                     return False
 
             return False
         except Exception:  # pylint: disable=broad-exception-caught
-            logging.exception("Error setting preferred voice")
+            self.logger.exception("Error setting preferred voice")
             return False
 
 

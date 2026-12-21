@@ -83,4 +83,4 @@ details.
 
 ---
 
-_Built with ❤️ and Pygame_
+Built with ❤️ and Pygame.

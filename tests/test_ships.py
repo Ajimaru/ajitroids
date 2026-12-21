@@ -1,5 +1,8 @@
 """Tests for ShipManager persistence and Ship rendering utilities."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 import json
 import os
 
@@ -32,6 +35,7 @@ def clean_ships_file(tmp_path, monkeypatch):
 
 
 class TestShipManager:
+    """Tests for Ship Manager."""
     def test_ship_manager_initialization(self, clean_ships_file):
         """Test ShipManager initialization"""
         manager = ShipManager()
@@ -49,7 +53,7 @@ class TestShipManager:
         """Test loading unlocked ships from file"""
         # Create ships file
         data = {"unlocked_ships": ["speedster", "tank"]}
-        with open("ships.json", "w") as f:
+        with open("ships.json", "w", encoding="utf-8") as f:
             json.dump(data, f)
 
         manager = ShipManager()
@@ -65,7 +69,7 @@ class TestShipManager:
         assert os.path.exists("ships.json")
 
         # Verify saved data
-        with open("ships.json", "r") as f:
+        with open("ships.json", "r", encoding="utf-8") as f:
             data = json.load(f)
         assert "speedster" in data["unlocked_ships"]
         assert "destroyer" in data["unlocked_ships"]
@@ -254,23 +258,25 @@ class TestShipManager:
 
         # Mock achievement system
         class MockAchievements:
+            """Mock Achievements test double."""
             def __init__(self):
                 self.unlocked = []
 
             def unlock(self, achievement):
+                """Record the unlocked achievement."""
                 self.unlocked.append(achievement)
 
         achievements = MockAchievements()
 
         # Unlock all ships (standard is always unlocked, so skip it)
-        for ship_id in manager.ships.keys():
+        for ship_id in manager.ships:
             if ship_id != "standard":
                 manager.unlock_ship(ship_id)
 
         # Ensure `unlocked_ships` includes every ship id (including `standard`)
         manager.unlocked_ships = list(manager.ships.keys())
-        for ship_id in manager.ships:
-            manager.ships[ship_id]["unlocked"] = True
+        for ship_data in manager.ships.values():
+            ship_data["unlocked"] = True
 
         manager.check_all_ships_unlocked(achievements)
 
@@ -284,7 +290,7 @@ class TestShipManager:
         """Test ship properties are complete"""
         manager = ShipManager()
 
-        for ship_id, ship_data in manager.ships.items():
+        for ship_data in manager.ships.values():
             assert "name" in ship_data
             assert "description" in ship_data
             assert "unlocked" in ship_data
@@ -294,6 +300,7 @@ class TestShipManager:
 
 
 class TestShipRenderer:
+    """Tests for Ship Renderer."""
     def test_draw_ship_triangle(self):
         """Test drawing triangle ship"""
         screen = pygame.Surface((800, 600))

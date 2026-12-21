@@ -1,5 +1,8 @@
 """Tests for replay recording, playback and replay UI."""
 
+# Tests exercise internal helpers directly.
+# pylint: disable=protected-access
+
 import json
 import os
 from unittest.mock import MagicMock, patch
@@ -7,8 +10,7 @@ from unittest.mock import MagicMock, patch
 import pygame
 import pytest
 
-from modul.replay_system import (GameEvent, GameFrame, ReplayManager,
-                                 ReplayPlayer, ReplayRecorder)
+from modul.replay_system import GameEvent, GameFrame, ReplayManager, ReplayPlayer, ReplayRecorder
 from modul.replay_ui import ReplayListMenu, ReplayViewer
 
 
@@ -554,9 +556,8 @@ def test_replay_player_load_corrupted_json(tmp_path):
 
     player = ReplayPlayer()
 
-    with patch('modul.replay_system.logger'):
-        with pytest.raises(json.JSONDecodeError):
-            player.load_replay(str(corrupted_file))
+    with patch('modul.replay_system.logger'), pytest.raises(json.JSONDecodeError):
+        player.load_replay(str(corrupted_file))
 
 
 def test_replay_recorder_save_with_error_handling(tmp_path):
@@ -572,10 +573,12 @@ def test_replay_recorder_save_with_error_handling(tmp_path):
     try:
         os.chmod(invalid_dir, 0o444)
 
-        with patch('modul.replay_system.os.makedirs', side_effect=OSError("Permission denied")):
-            with patch('modul.replay_system.logger'):
-                with pytest.raises(OSError):
-                    recorder.save_replay()
+        with (
+            patch('modul.replay_system.os.makedirs', side_effect=OSError("Permission denied")),
+            patch('modul.replay_system.logger'),
+            pytest.raises(OSError),
+        ):
+            recorder.save_replay()
     finally:
         # Restore permissions for cleanup
         try:

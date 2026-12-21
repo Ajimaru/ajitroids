@@ -5,7 +5,7 @@ import logging
 import os
 import time
 from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, List, Optional, TextIO, cast
+from typing import Any, TextIO, cast
 
 logger = logging.getLogger(__name__)
 
@@ -42,9 +42,9 @@ def _quantize_float(value: float) -> float:
     return round(float(value), QUANTIZE_DIGITS)
 
 
-def _quantize_dict_list(values: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _quantize_dict_list(values: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Quantize nested dict structures while preserving list typing."""
-    return [cast(Dict[str, Any], _quantize(value)) for value in values]
+    return [cast(dict[str, Any], _quantize(value)) for value in values]
 
 
 @dataclass
@@ -57,12 +57,12 @@ class GameFrame:
     score: int
     lives: int
     level: int
-    asteroids: List[Dict[str, Any]] = field(default_factory=list)
-    shots: List[Dict[str, Any]] = field(default_factory=list)
-    powerups: List[Dict[str, Any]] = field(default_factory=list)
-    enemies: List[Dict[str, Any]] = field(default_factory=list)
-    particles: List[Dict[str, Any]] = field(default_factory=list)
-    hazards: List[Dict[str, Any]] = field(default_factory=list)
+    asteroids: list[dict[str, Any]] = field(default_factory=list)
+    shots: list[dict[str, Any]] = field(default_factory=list)
+    powerups: list[dict[str, Any]] = field(default_factory=list)
+    enemies: list[dict[str, Any]] = field(default_factory=list)
+    particles: list[dict[str, Any]] = field(default_factory=list)
+    hazards: list[dict[str, Any]] = field(default_factory=list)
     mode: str = "classic"
     wave: int = 1
     survival_kills: int = 0
@@ -77,7 +77,7 @@ class GameEvent:
     """Records a significant game event."""
     timestamp: float
     event_type: str
-    data: Dict[str, Any] = field(default_factory=dict)
+    data: dict[str, Any] = field(default_factory=dict)
 
 
 class ReplayRecorder:
@@ -86,8 +86,8 @@ class ReplayRecorder:
     def __init__(self):
         """Initialize the replay recorder."""
         self.recording = False
-        self.frames: List[GameFrame] = []
-        self.events: List[GameEvent] = []
+        self.frames: list[GameFrame] = []
+        self.events: list[GameEvent] = []
         self.start_time = 0
         self.metadata = {}
         self.frame_interval = DEFAULT_FRAME_INTERVAL
@@ -125,7 +125,7 @@ class ReplayRecorder:
             'event_count': len(self.events),
         })
 
-    def record_frame(self, game_state: Dict[str, Any], current_time: float):
+    def record_frame(self, game_state: dict[str, Any], current_time: float):
         """Record a single frame of game state."""
         if not self.recording:
             return
@@ -166,22 +166,22 @@ class ReplayRecorder:
                 'time_remaining', 'time_kills', 'time_target',
             ) if key in game_state},
             asteroids=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('asteroids', []))
+                cast(list[dict[str, Any]], game_state.get('asteroids', []))
             ),
             shots=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('shots', []))
+                cast(list[dict[str, Any]], game_state.get('shots', []))
             ),
             powerups=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('powerups', []))
+                cast(list[dict[str, Any]], game_state.get('powerups', []))
             ),
             enemies=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('enemies', []))
+                cast(list[dict[str, Any]], game_state.get('enemies', []))
             ),
             particles=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('particles', []))
+                cast(list[dict[str, Any]], game_state.get('particles', []))
             ),
             hazards=_quantize_dict_list(
-                cast(List[Dict[str, Any]], game_state.get('hazards', []))
+                cast(list[dict[str, Any]], game_state.get('hazards', []))
             ),
         )
         self.frames.append(frame)
@@ -189,7 +189,7 @@ class ReplayRecorder:
     def record_event(
         self,
         event_type: str,
-        data: Dict[str, Any],
+        data: dict[str, Any],
         current_time: float,
     ):
         """Record a significant game event."""
@@ -206,7 +206,7 @@ class ReplayRecorder:
         )
         self.events.append(event)
 
-    def save_replay(self, filename: Optional[str] = None) -> str:
+    def save_replay(self, filename: str | None = None) -> str:
         """Save the replay to a file."""
         try:
             if filename is None:
@@ -259,11 +259,11 @@ class ReplayRecorder:
 
             logger.info("Successfully saved replay to: %s", filepath)
             return filepath
-        except OSError as e:
-            logger.exception("Failed to save replay: %s", e)
+        except OSError:
+            logger.exception("Failed to save replay")
             raise
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logger.exception("Unexpected error saving replay: %s", e)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Unexpected error saving replay")
             raise
 
 
@@ -275,15 +275,15 @@ class ReplayPlayer:
         self.playing = False
         self.paused = False
         self.completed = False
-        self.frames: List[GameFrame] = []
-        self.events: List[GameEvent] = []
+        self.frames: list[GameFrame] = []
+        self.events: list[GameEvent] = []
         self.metadata = {}
         self.current_frame_index = 0
         self.playback_speed = 1.0
         self.start_playback_time = 0
         # Track paused timestamp when toggling pause; initialize here to
         # avoid attributes created outside __init__ (W0201).
-        self._paused_timestamp: Optional[float] = None
+        self._paused_timestamp: float | None = None
 
     def load_replay(self, filepath: str):
         """Load a replay from file."""
@@ -312,14 +312,14 @@ class ReplayPlayer:
         except FileNotFoundError:
             logger.exception("Replay file not found: %s", filepath)
             raise
-        except json.JSONDecodeError as e:
-            logger.exception("Invalid JSON in replay '%s': %s", filepath, e)
+        except json.JSONDecodeError:
+            logger.exception("Invalid JSON in replay '%s'", filepath)
             raise
-        except KeyError as e:
-            logger.exception("Missing field in replay '%s': %s", filepath, e)
+        except KeyError:
+            logger.exception("Missing field in replay '%s'", filepath)
             raise
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logger.exception("Failed to load replay '%s': %s", filepath, e)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Failed to load replay '%s'", filepath)
             raise
 
     def start_playback(self):
@@ -390,7 +390,7 @@ class ReplayPlayer:
         last_timestamp = self.frames[-1].timestamp if self.frames else 0.0
         return max(self.metadata.get("duration", 0.0), last_timestamp)
 
-    def get_current_frame(self) -> Optional[GameFrame]:
+    def get_current_frame(self) -> GameFrame | None:
         """Get the current frame based on playback time."""
         if not self.frames or (not self.playing and not self.completed):
             return None
@@ -473,18 +473,18 @@ class ReplayManager:
             replays_abs = os.path.realpath(self.replays_dir)
             file_abs = os.path.realpath(filepath)
             return os.path.commonpath([replays_abs, file_abs]) == replays_abs
-        except Exception as e:  # pylint: disable=broad-exception-caught
-            logger.exception("Error validating filepath '%s': %s", filepath, e)
+        except Exception:  # pylint: disable=broad-exception-caught
+            logger.exception("Error validating filepath '%s'", filepath)
             return False
 
-    def list_replays(self) -> List[Dict[str, Any]]:
+    def list_replays(self) -> list[dict[str, Any]]:
         """List all available replay files."""
         if not os.path.exists(self.replays_dir):
             return []
 
         replays = []
         for filename in os.listdir(self.replays_dir):
-            if filename.endswith('.json') or filename.endswith('.json.gz'):
+            if filename.endswith(('.json', '.json.gz')):
                 filepath = os.path.join(self.replays_dir, filename)
                 try:
                     with _open_replay(filepath, 'rt') as f:
@@ -506,12 +506,8 @@ class ReplayManager:
                         filename,
                         e,
                     )
-                except Exception as e:  # pylint: disable=broad-exception-caught
-                    logger.exception(
-                        "Error reading replay '%s': %s",
-                        filename,
-                        e,
-                    )
+                except Exception:  # pylint: disable=broad-exception-caught
+                    logger.exception("Error reading replay '%s'", filename)
 
         # Sort by timestamp (newest first)
         replays.sort(
@@ -533,8 +529,8 @@ class ReplayManager:
             try:
                 os.remove(filepath)
                 logger.info("Deleted replay file: %s", filepath)
-            except Exception as e:  # pylint: disable=broad-exception-caught
-                logger.exception("Failed to delete replay file '%s': %s", filepath, e)
+            except Exception:  # pylint: disable=broad-exception-caught
+                logger.exception("Failed to delete replay file '%s'", filepath)
 
     def get_replay_count(self) -> int:
         """Get the number of replay files."""

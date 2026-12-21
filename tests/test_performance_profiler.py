@@ -1,5 +1,8 @@
 """Tests for the Performance Profiler module."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -115,7 +118,7 @@ class TestPerformanceProfiler:
         mock_clock.get_fps.return_value = 60.0
 
         # Add more samples than max_samples
-        for i in range(10):
+        for _ in range(10):
             profiler.update(0.016, mock_clock, None)
 
         # Should only keep the last 5 samples

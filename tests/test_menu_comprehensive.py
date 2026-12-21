@@ -1,16 +1,29 @@
 """Comprehensive tests for menu screens and menu behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=protected-access,redefined-outer-name,unused-argument
+
 from unittest.mock import Mock, patch
 
 import pygame
 import pytest
-import modul.i18n as i18n
 
+from modul import i18n
 from modul.constants import CREDITS_LINE_SPACING, SCREEN_HEIGHT, SCREEN_WIDTH
-from modul.menu import (AchievementsMenu, CreditsScreen, DifficultyMenu,
-                        GameOverScreen, MainMenu, Menu, MenuItem, OptionsMenu,
-                        PauseMenu, ShipSelectionMenu, SoundTestMenu,
-                        TutorialScreen)
+from modul.menu import (
+    AchievementsMenu,
+    CreditsScreen,
+    DifficultyMenu,
+    GameOverScreen,
+    MainMenu,
+    Menu,
+    MenuItem,
+    OptionsMenu,
+    PauseMenu,
+    ShipSelectionMenu,
+    SoundTestMenu,
+    TutorialScreen,
+)
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -146,7 +159,7 @@ class TestMenu:
         """Test Menu initializes correctly"""
         menu = Menu("Test Menu")
         assert menu.title == "Test Menu"
-        assert menu.items == []
+        assert not menu.items
         assert menu.selected_index == 0
         assert menu.background_alpha == 0
         assert menu.active is False
@@ -578,15 +591,15 @@ class TestOptionsMenu:
     def test_optionsmenu_toggle_sound(self, mock_settings, mock_sounds):
         """Test toggling sound"""
         menu = OptionsMenu(mock_settings, mock_sounds)
-        result = menu.handle_action("toggle_sound", mock_sounds)
+        menu.handle_action("toggle_sound", mock_sounds)
         assert mock_settings.sound_on is False
         mock_sounds.toggle_sound.assert_called_once_with(False)
 
     def test_optionsmenu_adjust_music_volume(self, mock_settings, mock_sounds):
         """Test adjusting music volume"""
         menu = OptionsMenu(mock_settings, mock_sounds)
-        with patch('pygame.mixer.music.set_volume') as mock_set_volume:
-            result = menu.handle_action("adjust_music_volume", mock_sounds)
+        with patch('pygame.mixer.music.set_volume'):
+            menu.handle_action("adjust_music_volume", mock_sounds)
             assert mock_settings.music_volume == 0.6
 
     def test_optionsmenu_adjust_music_volume_max(self, mock_settings, mock_sounds):
@@ -600,7 +613,7 @@ class TestOptionsMenu:
     def test_optionsmenu_adjust_sound_volume(self, mock_settings, mock_sounds):
         """Test adjusting sound volume"""
         menu = OptionsMenu(mock_settings, mock_sounds)
-        result = menu.handle_action("adjust_sound_volume", mock_sounds)
+        menu.handle_action("adjust_sound_volume", mock_sounds)
         assert mock_settings.sound_volume == 0.6
         mock_sounds.set_effects_volume.assert_called_once_with(0.6)
 
@@ -608,7 +621,7 @@ class TestOptionsMenu:
         """Test toggling fullscreen"""
         menu = OptionsMenu(mock_settings, mock_sounds)
         with patch('pygame.display.set_mode') as mock_set_mode:
-            result = menu.handle_action("toggle_fullscreen", mock_sounds)
+            menu.handle_action("toggle_fullscreen", mock_sounds)
             assert mock_settings.fullscreen is True
             mock_set_mode.assert_called()
 
@@ -616,7 +629,7 @@ class TestOptionsMenu:
         """Test fullscreen toggle error handling"""
         menu = OptionsMenu(mock_settings, mock_sounds)
         with patch('pygame.display.set_mode', side_effect=Exception("Test error")):
-            result = menu.handle_action("toggle_fullscreen", mock_sounds)
+            menu.handle_action("toggle_fullscreen", mock_sounds)
             assert mock_settings.fullscreen is False
 
     def test_optionsmenu_sound_test(self, mock_settings, mock_sounds):
@@ -945,7 +958,7 @@ class TestSoundTestMenu:
         i18n.settings_mod.current_settings = DummySettings()
         menu = SoundTestMenu()
         menu.set_sounds(mock_sounds)
-        result = menu.handle_action("test_shoot")
+        menu.handle_action("test_shoot")
         mock_sounds.play_shoot.assert_called_once()
         assert menu.last_played == "Standard Shoot played"
 
@@ -1002,7 +1015,8 @@ class TestSoundTestMenu:
 class TestAchievementsMenu:
     """
     Test suite for the AchievementsMenu class, verifying its initialization, input handling, and drawing functionality.
-    Includes tests for menu creation, handling of escape and space key events, and rendering with and without achievement graphics.
+    Includes tests for menu creation, handling of escape and space key events, and rendering
+    with and without achievement graphics.
     """
     def test_achievementsmenu_initialization(self, mock_achievement_system):
         """Test AchievementsMenu initializes"""

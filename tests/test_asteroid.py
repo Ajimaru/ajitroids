@@ -1,13 +1,15 @@
 """Tests for asteroid behavior and related classes."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name
+
 from unittest.mock import patch
 
 import pygame
 import pytest
 
 from modul.asteroid import Asteroid, EnemyShip
-from modul.constants import (ASTEROID_MAX_RADIUS, ASTEROID_MIN_RADIUS,
-                             ASTEROID_VERTICES)
+from modul.constants import ASTEROID_MAX_RADIUS, ASTEROID_MIN_RADIUS, ASTEROID_VERTICES
 from modul.powerup import PowerUp
 from modul.shot import Shot
 
@@ -39,7 +41,9 @@ def sprite_groups():
 
 
 class TestAsteroid:
+    """Tests for Asteroid."""
     def test_asteroid_spawn(self):
+        """An asteroid spawns at the requested position."""
         asteroid = Asteroid(50, 60, 30)
         assert asteroid.position.x == 50
         assert asteroid.position.y == 60
@@ -110,7 +114,7 @@ class TestAsteroid:
 
     def test_asteroid_collides_with_shot(self, sprite_groups):
         """Test collision with Shot"""
-        asteroid_group, shot_group, _ = sprite_groups
+        _asteroid_group, _shot_group, _ = sprite_groups
 
         asteroid = Asteroid(100, 100, 50)
         shot = Shot(100, 100)
@@ -124,7 +128,7 @@ class TestAsteroid:
 
     def test_asteroid_split_min_size(self, sprite_groups):
         """Test splitting minimum size asteroid"""
-        asteroid_group, _, powerup_group = sprite_groups
+        asteroid_group, _, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MIN_RADIUS)
         # Do not add asteroid to group again if Asteroid.containers is set
@@ -137,7 +141,7 @@ class TestAsteroid:
 
     def test_asteroid_split_creates_children(self, sprite_groups):
         """Test splitting large asteroid creates children"""
-        asteroid_group, _, powerup_group = sprite_groups
+        asteroid_group, _, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -149,7 +153,7 @@ class TestAsteroid:
 
     def test_asteroid_split_children_properties(self, sprite_groups):
         """Test split asteroid children have correct properties"""
-        asteroid_group, _, powerup_group = sprite_groups
+        asteroid_group, _, _powerup_group = sprite_groups
 
         asteroid = Asteroid(100, 100, ASTEROID_MAX_RADIUS)
         asteroid.velocity = pygame.Vector2(50, 50)
@@ -164,7 +168,7 @@ class TestAsteroid:
 
     def test_asteroid_split_powerup_spawn(self, sprite_groups):
         """Test powerup spawning during split"""
-        asteroid_group, _, powerup_group = sprite_groups
+        _asteroid_group, _, powerup_group = sprite_groups
 
         # Create and split many asteroids to likely trigger powerup spawn
         for _ in range(50):
@@ -196,6 +200,7 @@ class TestAsteroid:
 
 
 class TestEnemyShip:
+    """Tests for Enemy Ship."""
     def test_enemyship_initialization(self):
         """Test EnemyShip initialization"""
         enemy = EnemyShip(100, 200, 50)
@@ -248,13 +253,12 @@ class TestEnemyShip:
         enemy = EnemyShip(100, 100, 50)
         player_pos = pygame.Vector2(200, 200)
 
-        initial_velocity = pygame.Vector2(enemy.velocity)
-
         enemy.update(0.1, player_position=player_pos)
 
         # Velocity should be set toward player
         direction = (player_pos - enemy.position).normalize()
         assert enemy.velocity.length() > 0
+        assert enemy.velocity.dot(direction) > 0
 
     def test_enemyship_no_chase_distant_player(self):
         """Test enemy ship doesn't chase distant player"""
@@ -289,6 +293,7 @@ class TestEnemyShip:
         group = pygame.sprite.Group()
 
         class TestEnemyShip(EnemyShip):
+            """Tests for Enemy Ship."""
             containers = (group,)
 
         # Mock Particle.create_ship_explosion

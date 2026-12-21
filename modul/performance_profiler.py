@@ -8,8 +8,8 @@ This module provides real-time performance metrics display including:
 """
 
 from collections import deque
-import pygame
 
+import pygame
 
 # Optional i18n helper bound at import time to avoid imports inside methods
 try:

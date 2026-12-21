@@ -1,13 +1,14 @@
 """Player class, input handling and player-related mechanics."""
 
 import math
+
 import pygame
+
 import modul.constants as C
 from modul.circleshape import CircleShape
 from modul.ships import ShipRenderer, ship_manager
 from modul.shot import Shot
 from modul.sounds import Sounds
-
 
 # Bind optional runtime helpers at module import time to avoid repeated
 # dynamic imports inside methods and to satisfy linters (C0415).
@@ -23,7 +24,7 @@ except (ImportError, ModuleNotFoundError):  # pragma: no cover - provide minimal
         @staticmethod
         def get_action_keycode(_name):
             """Return None for mapped keycodes when runtime helpers unavailable."""
-            return None
+            return
 
     input_utils = _InputUtilsStub()
 
@@ -90,7 +91,7 @@ class Player(CircleShape):
             self.damage_multiplier = 1.0
             self.has_rear_shot = False
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw the player ship and shield on the screen."""
         if (not self.invincible or pygame.time.get_ticks() % 200 < 100) or self.shield_active:
             if self.shield_active:
@@ -98,7 +99,7 @@ class Player(CircleShape):
             else:
                 ship_color = self.ship_data.get("color", (255, 255, 255))
             ShipRenderer.draw_ship(
-                screen, self.position.x, self.position.y, self.rotation, self.ship_data["shape"], 1.0, ship_color
+                surface, self.position.x, self.position.y, self.rotation, self.ship_data["shape"], 1.0, ship_color
             )
 
         if self.shield_active:
@@ -110,8 +111,8 @@ class Player(CircleShape):
             rgba_color = (color_obj.r, color_obj.g, color_obj.b, alpha)
 
             pygame.draw.circle(shield_surf, rgba_color, (self.radius * 1.5, self.radius * 1.5), self.radius * 1.4, 2)
-            screen.blit(shield_surf, (self.position.x - self.radius * 1.5, self.position.y - self.radius * 1.5))
-        self.draw_collision_debug(screen)
+            surface.blit(shield_surf, (self.position.x - self.radius * 1.5, self.position.y - self.radius * 1.5))
+        self.draw_collision_debug(surface)
 
     def triangle(self):
         """Return the coordinates of the player's ship triangle."""
@@ -201,7 +202,7 @@ class Player(CircleShape):
 
                 found_alternative = False
                 for weapon_type, ammo in self.weapons.items():
-                    if weapon_type != C.WEAPON_STANDARD and weapon_type != self.current_weapon and ammo > 0:
+                    if weapon_type not in (C.WEAPON_STANDARD, self.current_weapon) and ammo > 0:
                         self.current_weapon = weapon_type
                         print(f"Auto-switched to {weapon_type} (Ammo: {ammo})")
                         found_alternative = True

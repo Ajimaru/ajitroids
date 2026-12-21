@@ -3,15 +3,21 @@
 import pygame
 import pytest
 
-from modul.constants import (SURVIVAL_WAVE_BASE_COUNT,
-                             SURVIVAL_WAVE_BASE_INTERVAL,
-                             SURVIVAL_WAVE_BASE_TARGET,
-                             SURVIVAL_WAVE_MAX_COUNT, SURVIVAL_WAVE_MAX_TARGET,
-                             SURVIVAL_WAVE_MIN_INTERVAL,
-                             SURVIVAL_WAVE_SCORE_BONUS,
-                             TIME_ATTACK_BASE_TARGET, TIME_ATTACK_BONUS_TIME,
-                             TIME_ATTACK_MAX_TARGET, TIME_ATTACK_ROUND_TIME,
-                             TIME_ATTACK_SCORE_BONUS, TIME_ATTACK_TARGET_STEP)
+from modul.constants import (
+    SURVIVAL_WAVE_BASE_COUNT,
+    SURVIVAL_WAVE_BASE_INTERVAL,
+    SURVIVAL_WAVE_BASE_TARGET,
+    SURVIVAL_WAVE_MAX_COUNT,
+    SURVIVAL_WAVE_MAX_TARGET,
+    SURVIVAL_WAVE_MIN_INTERVAL,
+    SURVIVAL_WAVE_SCORE_BONUS,
+    TIME_ATTACK_BASE_TARGET,
+    TIME_ATTACK_BONUS_TIME,
+    TIME_ATTACK_MAX_TARGET,
+    TIME_ATTACK_ROUND_TIME,
+    TIME_ATTACK_SCORE_BONUS,
+    TIME_ATTACK_TARGET_STEP,
+)
 from modul.game_modes import SurvivalProgression, TimeAttackProgression
 from modul.menu import GameModeMenu
 

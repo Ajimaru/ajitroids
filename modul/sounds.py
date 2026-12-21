@@ -1,9 +1,12 @@
 """Module modul.sounds — minimal module docstring."""
 
+import logging
 import os
 from pathlib import Path
+from typing import ClassVar
+
 import pygame
-import logging
+
 from modul.audio_enhancements import SoundTheme, SoundThemeManager
 
 # Module-level logger
@@ -36,7 +39,7 @@ class Sounds:
     # Heavily reduced to account for WAV files being typically very loud
     # and to make volume slider changes actually perceptible
     """Manages game sounds and music playback."""
-    BASE_VOLUMES = {
+    BASE_VOLUMES: ClassVar[dict[str, float]] = {
         "shoot": 0.1,
         "explosion": 0.12,
         "player_death": 0.14,

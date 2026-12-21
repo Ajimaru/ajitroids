@@ -1,5 +1,8 @@
 """Tests for boss projectiles and their behavior."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=redefined-outer-name,unused-argument
+
 from unittest.mock import MagicMock, patch
 
 import pygame
@@ -7,9 +10,7 @@ import pytest
 
 import modul.constants as C
 from modul.bossprojectile import BossProjectile
-from modul.constants import (BOSS_COLOR, BOSS_PROJECTILE_COLORS,
-                             BOSS_PROJECTILE_RADIUS, SCREEN_HEIGHT,
-                             SCREEN_WIDTH)
+from modul.constants import BOSS_COLOR, BOSS_PROJECTILE_COLORS, BOSS_PROJECTILE_RADIUS, SCREEN_HEIGHT, SCREEN_WIDTH
 
 
 @pytest.fixture

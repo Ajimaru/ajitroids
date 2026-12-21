@@ -1,5 +1,8 @@
 """Tests for player leveling and basic player properties."""
 
+# Pytest fixtures are injected by parameter name, often only for their side effects.
+# pylint: disable=unused-argument
+
 from unittest.mock import patch
 
 from modul.player import Player

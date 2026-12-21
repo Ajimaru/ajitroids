@@ -32,6 +32,7 @@ def flatten(obj, prefix: str = "") -> set[str]:
 
 
 def main() -> int:
+    """Compare every catalog with the reference and return the exit code."""
     missing_catalogs = [
         LOCALES_DIR / f"{name}.json"
         for name in (REFERENCE, "de")
