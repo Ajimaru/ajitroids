@@ -3,8 +3,11 @@
 import json
 import os
 import random
+
 import pygame
+
 import modul.constants as C
+
 try:
     from modul.i18n import gettext
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - fallback when i18n unavailable
@@ -221,15 +224,14 @@ class HighscoreDisplay:
             self.input_cooldown -= dt
 
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if self.input_cooldown <= 0:
-                    if event.key in (pygame.K_LEFT, pygame.K_RIGHT):
-                        modes = C.GAME_MODES
-                        step = 1 if event.key == pygame.K_RIGHT else -1
-                        self.mode = modes[(modes.index(self.mode) + step) % len(modes)]
-                    if event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_ESCAPE):
-                        self.input_cooldown = 0.15
-                        return "main_menu"
+            if event.type == pygame.KEYDOWN and self.input_cooldown <= 0:
+                if event.key in (pygame.K_LEFT, pygame.K_RIGHT):
+                    modes = C.GAME_MODES
+                    step = 1 if event.key == pygame.K_RIGHT else -1
+                    self.mode = modes[(modes.index(self.mode) + step) % len(modes)]
+                if event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_ESCAPE):
+                    self.input_cooldown = 0.15
+                    return "main_menu"
 
         return None
 

@@ -2,7 +2,9 @@
 
 import math
 import random
+
 import pygame
+
 import modul.constants as C
 
 

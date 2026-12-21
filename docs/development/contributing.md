@@ -31,36 +31,36 @@ Please read and follow our
 
 1. **Fork and clone the repository**
 
-```bash
-git clone https://github.com/YOUR-USERNAME/ajitroids.git
-cd ajitroids
-```
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/ajitroids.git
+   cd ajitroids
+   ```
 
 2. **Create a virtual environment**
 
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
 3. **Install dependencies**
 
-```bash
-# Game dependencies
-pip install -r requirements.txt
+   ```bash
+   # Game dependencies
+   pip install -r requirements.txt
 
-# Development dependencies
-pip install -e ".[dev]"
+   # Development dependencies
+   pip install -e ".[dev]"
 
-# Documentation dependencies (optional)
-pip install -r requirements-docs.txt
-```
+   # Documentation dependencies (optional)
+   pip install -r requirements-docs.txt
+   ```
 
 4. **Create a new branch**
 
-```bash
-git checkout -b feature/your-feature-name
-```
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
 
 ## Development Workflow
 
@@ -328,7 +328,7 @@ python main.py --debug
 python main.py --fullscreen
 ```
 
-### Documentation
+### Building the Documentation
 
 Build and preview documentation:
 

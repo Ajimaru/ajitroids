@@ -138,7 +138,7 @@ Generate UML diagrams with:
 
 This creates class and package diagrams in `docs/reference/diagrams/`.
 
-### Prerequisites
+### Diagram Prerequisites
 
 ```bash
 pip install pylint graphviz

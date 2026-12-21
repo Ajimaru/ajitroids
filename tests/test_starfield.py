@@ -1,3 +1,5 @@
+"""Tests for the gameplay and menu starfields."""
+
 import pygame
 import pytest
 
@@ -14,6 +16,7 @@ def init_pygame():
 
 
 class TestStar:
+    """Tests for Star."""
     def test_star_initialization(self):
         """Test Star initialization"""
         star = Star()
@@ -51,6 +54,7 @@ class TestStar:
 
 
 class TestStarfield:
+    """Tests for Starfield."""
     def test_starfield_initialization(self):
         """Test Starfield initialization"""
         starfield = Starfield()
@@ -86,6 +90,7 @@ class TestStarfield:
 
 
 class TestMenuStarfield:
+    """Tests for Menu Starfield."""
     def test_menustarfield_initialization_default(self):
         """Test MenuStarfield initialization with default stars"""
         starfield = MenuStarfield()

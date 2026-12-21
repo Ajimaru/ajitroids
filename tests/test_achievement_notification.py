@@ -1,13 +1,15 @@
 """Tests for achievement notification behavior and manager."""
 
+# Tests exercise internal helpers directly.
+# pylint: disable=protected-access
+
 import time
 from unittest.mock import MagicMock
 
 import pygame
 import pytest
 
-from modul.achievement_notification import (AchievementNotification,
-                                            AchievementNotificationManager)
+from modul.achievement_notification import AchievementNotification, AchievementNotificationManager
 from modul.constants import SCREEN_WIDTH
 
 

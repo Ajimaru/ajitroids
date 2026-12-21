@@ -1,20 +1,30 @@
 """Module modul.asteroid — minimal module docstring."""
 
+import logging
 import math
 import random
+
 import pygame
-import logging
 
 from modul import constants
 from modul.circleshape import CircleShape
-from modul.constants import (ASTEROID_CRYSTAL_SPLIT_COUNT,
-                             ASTEROID_ICE_VELOCITY_MULTIPLIER,
-                             ASTEROID_IRREGULARITY, ASTEROID_METAL_HEALTH,
-                             ASTEROID_MIN_RADIUS, ASTEROID_TYPE_COLORS,
-                             ASTEROID_TYPE_CRYSTAL, ASTEROID_TYPE_ICE,
-                             ASTEROID_TYPE_METAL, ASTEROID_TYPE_NORMAL,
-                             ASTEROID_TYPES, ASTEROID_VERTICES,
-                             PLAYER_RADIUS, SCREEN_HEIGHT, SCREEN_WIDTH)
+from modul.constants import (
+    ASTEROID_CRYSTAL_SPLIT_COUNT,
+    ASTEROID_ICE_VELOCITY_MULTIPLIER,
+    ASTEROID_IRREGULARITY,
+    ASTEROID_METAL_HEALTH,
+    ASTEROID_MIN_RADIUS,
+    ASTEROID_TYPE_COLORS,
+    ASTEROID_TYPE_CRYSTAL,
+    ASTEROID_TYPE_ICE,
+    ASTEROID_TYPE_METAL,
+    ASTEROID_TYPE_NORMAL,
+    ASTEROID_TYPES,
+    ASTEROID_VERTICES,
+    PLAYER_RADIUS,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+)
 from modul.groups import collidable, drawable, updatable
 from modul.particle import Particle
 from modul.powerup import PowerUp
@@ -96,11 +106,8 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
         vertices = [(self.position.x + vx, self.position.y + vy) for vx, vy in self.vertices]
 
         crosses = 0
-        for i in range(len(vertices)):
-            j = (i + 1) % len(vertices)
-
-            xi, yi = vertices[i]
-            xj, yj = vertices[j]
+        for i, (xi, yi) in enumerate(vertices):
+            xj, yj = vertices[(i + 1) % len(vertices)]
 
             if (yi > py) != (yj > py) and px < xi + (xj - xi) * (py - yi) / (yj - yi):
                 crosses += 1
@@ -118,11 +125,9 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
 
             points = [(self.position.x + vx, self.position.y + vy) for vx, vy in self.vertices]
 
-            for i in range(len(points)):
-                j = (i + 1) % len(points)
-
-                p1 = pygame.Vector2(points[i])
-                p2 = pygame.Vector2(points[j])
+            for i, point in enumerate(points):
+                p1 = pygame.Vector2(point)
+                p2 = pygame.Vector2(points[(i + 1) % len(points)])
 
                 line_vec = p2 - p1
                 line_len = line_vec.length()
@@ -144,7 +149,7 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
 
         return super().collides_with(other)
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw the asteroid as a rotated polygon with type-specific color."""
         rotated_vertices = [
             (
@@ -161,11 +166,11 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
             ASTEROID_TYPE_COLORS[ASTEROID_TYPE_NORMAL]
         )
 
-        pygame.draw.polygon(screen, color, points, 2)
-        self.draw_collision_debug(screen)
+        pygame.draw.polygon(surface, color, points, 2)
+        self.draw_collision_debug(surface)
         if getattr(constants, "COLLISION_DEBUG", False):
             for point in points:
-                pygame.draw.circle(screen, "yellow", point, 2)
+                pygame.draw.circle(surface, "yellow", point, 2)
 
     def split(self, damage=1):
         """Apply damage; return True only when the asteroid is destroyed."""
@@ -200,8 +205,7 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
         new_radius = max(self.radius - ASTEROID_MIN_RADIUS, ASTEROID_MIN_RADIUS - 1)
         if new_radius >= self.radius:
             new_radius = self.radius - 1
-        if new_radius < ASTEROID_MIN_RADIUS:
-            new_radius = ASTEROID_MIN_RADIUS
+        new_radius = max(new_radius, ASTEROID_MIN_RADIUS)
 
         base_angle = random.uniform(20, 50)
         split_count = ASTEROID_CRYSTAL_SPLIT_COUNT if self.asteroid_type == ASTEROID_TYPE_CRYSTAL else 2
@@ -220,8 +224,7 @@ class Asteroid(CircleShape, pygame.sprite.Sprite):
             child_radius = new_radius
             if child_radius >= self.radius:
                 child_radius = self.radius - 1
-            if child_radius < ASTEROID_MIN_RADIUS:
-                child_radius = ASTEROID_MIN_RADIUS
+            child_radius = max(child_radius, ASTEROID_MIN_RADIUS)
             new_asteroid = Asteroid(
                 self.position.x, self.position.y, child_radius,
                 *child_groups, asteroid_type=self.asteroid_type,
@@ -300,7 +303,7 @@ class EnemyShip(CircleShape):
         Particle.create_ship_explosion(self.position.x, self.position.y)
         self.kill()
 
-    def draw(self, screen):
+    def draw(self, surface):
         """Draw the enemy ship as a rotated polygon."""
         points = [
             (0, -self.radius),
@@ -319,8 +322,8 @@ class EnemyShip(CircleShape):
         ]
 
         points = [(self.position.x + x, self.position.y + y) for x, y in rotated_points]
-        pygame.draw.polygon(screen, "red", points, 2)
-        self.draw_collision_debug(screen)
+        pygame.draw.polygon(surface, "red", points, 2)
+        self.draw_collision_debug(surface)
 
     def kill(self):
         """Remove the enemy ship from all groups with explosion effect."""

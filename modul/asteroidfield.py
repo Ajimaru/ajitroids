@@ -1,14 +1,17 @@
 """AsteroidField generation and management."""
 
 import random
+from typing import ClassVar
+
 import pygame
+
 import modul.constants as C
 from modul.asteroid import Asteroid
 
 
 class AsteroidField:
     """Manages asteroid spawning and field generation."""
-    edges = [
+    edges: ClassVar[list] = [
         [
             pygame.Vector2(1, 0),
             lambda y: pygame.Vector2(-C.ASTEROID_MAX_RADIUS, y * C.SCREEN_HEIGHT),

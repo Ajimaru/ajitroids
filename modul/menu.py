@@ -1,11 +1,13 @@
 """Module modul.menu — minimal module docstring."""
 
 import math
+
 import pygame
+
 import modul.constants as C
-from modul.version import __version__
-from modul.ships import ShipRenderer, ship_manager
 from modul import input_utils
+from modul.ships import ShipRenderer, ship_manager
+from modul.version import __version__
 
 # Backwards-compatibility: expose uppercase constants into module globals
 for _const_name in dir(C):
@@ -123,17 +125,17 @@ class Menu:
         shoot_key = input_utils.get_action_keycode("shoot")
 
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if self.input_cooldown <= 0:
-                    if event.key == pygame.K_UP or event.key == pygame.K_w:
-                        self._select_previous()
-                        self.input_cooldown = 0.15
-                    elif event.key == pygame.K_DOWN or event.key == pygame.K_s:
-                        self._select_next()
-                        self.input_cooldown = 0.15
-                    elif (event.key == pygame.K_RETURN or event.key == pygame.K_SPACE
-                          or (shoot_key is not None and event.key == shoot_key)):
-                        return self.items[self.selected_index].action
+            if event.type == pygame.KEYDOWN and self.input_cooldown <= 0:
+                if event.key in (pygame.K_UP, pygame.K_w):
+                    self._select_previous()
+                    self.input_cooldown = 0.15
+                elif event.key in (pygame.K_DOWN, pygame.K_s):
+                    self._select_next()
+                    self.input_cooldown = 0.15
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE) or (
+                    shoot_key is not None and event.key == shoot_key
+                ):
+                    return self.items[self.selected_index].action
 
         for event in events:
             if event.type == pygame.KEYDOWN:
@@ -303,9 +305,8 @@ class TutorialScreen:
                 self.background_alpha = C.MENU_BACKGROUND_ALPHA
                 self.fade_in = False
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    return "main_menu"
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                return "main_menu"
 
         return None
 
@@ -382,7 +383,7 @@ class OptionsMenu(Menu):
             self.items[0].text = f"{gettext('music')}: {state}"
             return None
 
-        elif action == "toggle_sound":
+        if action == "toggle_sound":
             self.settings.sound_on = not self.settings.sound_on
             self.settings.save()
             sounds.toggle_sound(self.settings.sound_on)
@@ -390,7 +391,7 @@ class OptionsMenu(Menu):
             self.items[1].text = f"{gettext('sound')}: {state}"
             return None
 
-        elif action == "adjust_music_volume":
+        if action == "adjust_music_volume":
             self.settings.music_volume = min(1.0, max(0.0, self.settings.music_volume + 0.1))
             self.settings.save()
             if self.sounds:
@@ -398,7 +399,7 @@ class OptionsMenu(Menu):
             self.items[2].text = gettext('music_volume_format').format(percent=int(self.settings.music_volume * 100))
             return None
 
-        elif action == "adjust_sound_volume":
+        if action == "adjust_sound_volume":
             self.settings.sound_volume = min(1.0, max(0.0, self.settings.sound_volume + 0.1))
             self.settings.save()
             if self.sounds:
@@ -406,7 +407,7 @@ class OptionsMenu(Menu):
             self.items[3].text = gettext('sound_volume_format').format(percent=int(self.settings.sound_volume * 100))
             return None
 
-        elif action == "toggle_fullscreen":
+        if action == "toggle_fullscreen":
             self.settings.fullscreen = not self.settings.fullscreen
             self.settings.save()
 
@@ -425,7 +426,7 @@ class OptionsMenu(Menu):
             self.items[4].text = gettext('fullscreen_on') if self.settings.fullscreen else gettext('fullscreen_off')
             return None
 
-        elif action == "toggle_show_tts":
+        if action == "toggle_show_tts":
             # Toggle whether the TTS voice selection appears in Options
             self.settings.show_tts_in_options = not getattr(self.settings, 'show_tts_in_options', False)
             self.settings.save()
@@ -464,21 +465,21 @@ class OptionsMenu(Menu):
 
             return None
 
-        elif action == "voice_announcements":
+        if action == "voice_announcements":
             return "voice_announcements"
-        elif action == "tts_voice":
+        if action == "tts_voice":
             return "tts_voice"
 
-        elif action == "controls":
+        if action == "controls":
             return "controls"
 
-        elif action == "language":
+        if action == "language":
             return "language"
 
-        elif action == "sound_test":
+        if action == "sound_test":
             return "sound_test"
 
-        elif action == "back":
+        if action == "back":
             return "main_menu"
 
         return None
@@ -489,7 +490,7 @@ class OptionsMenu(Menu):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     return "main_menu"
-                elif event.key == pygame.K_LEFT:
+                if event.key == pygame.K_LEFT:
                     if self.items[self.selected_index].action == "adjust_music_volume":
                         self.settings.music_volume = max(0.0, self.settings.music_volume - 0.1)
                         self.settings.save()
@@ -555,16 +556,14 @@ class CreditsScreen:
         """Update fade-in, scroll credits, and handle input."""
         if self.fade_in:
             self.background_alpha = min(255, self.background_alpha + 255 * dt / C.MENU_TRANSITION_SPEED)
-            if self.background_alpha >= C.MENU_BACKGROUND_ALPHA:
-                self.background_alpha = C.MENU_BACKGROUND_ALPHA
+            self.background_alpha = min(C.MENU_BACKGROUND_ALPHA, self.background_alpha)
 
         # Automatisches Scrollen der Credits
         self.scroll_position -= C.CREDITS_SCROLL_SPEED * dt
 
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE or event.key == pygame.K_ESCAPE:
-                    return "main_menu"
+            if event.type == pygame.KEYDOWN and event.key in (pygame.K_SPACE, pygame.K_ESCAPE):
+                return "main_menu"
 
         return None
 
@@ -800,12 +799,6 @@ class LanguageMenu(Menu):
 
         Populates menu items for each available language and a back option.
         """
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext when i18n import fails; returns key unchanged."""
-                return key
         super().__init__(gettext("language").upper())
         self.settings = settings
         self.languages = [("en", "English"), ("de", "Deutsch")]
@@ -882,11 +875,11 @@ class GameOverScreen:
 
         for event in events:
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE or event.key == pygame.K_RETURN:
+                if event.key in (pygame.K_SPACE, pygame.K_RETURN):
                     return "highscore_display"
-                elif event.key == pygame.K_ESCAPE:
+                if event.key == pygame.K_ESCAPE:
                     return "main_menu"
-                elif event.key == pygame.K_r:
+                if event.key == pygame.K_r:
                     return "quick_restart"
 
         return None
@@ -901,12 +894,6 @@ class GameOverScreen:
         background.fill((0, 0, 0, self.background_alpha))
         screen.blit(background, (0, 0))
 
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext when i18n is unavailable; returns the key unchanged."""
-                return key
         title_surf = self.title_font.render(gettext("game_over").upper(), True, pygame.Color("red"))
         title_rect = title_surf.get_rect(center=(C.SCREEN_WIDTH / 2, C.SCREEN_HEIGHT / 3))
         screen.blit(title_surf, title_rect)
@@ -935,12 +922,6 @@ class DifficultyMenu(Menu):
     """
     def __init__(self):
         """Create menu items for each difficulty level and a back option."""
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext when i18n import fails; returns key unchanged."""
-                return key
         super().__init__(gettext("difficulty").upper())
         self.add_item(gettext("difficulty_easy"), "difficulty_easy", "L")
         self.add_item(gettext("difficulty_normal"), "difficulty_normal", "N")
@@ -953,12 +934,6 @@ class GameModeMenu(Menu):
 
     def __init__(self, mode="classic"):
         """Create one entry per game mode plus a back option."""
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext when i18n import fails; returns key unchanged."""
-                return key
         super().__init__(gettext("game_mode").upper())
         self.add_item(gettext("mode_classic"), "mode_classic", "1")
         self.add_item(gettext("mode_survival"), "mode_survival", "2")
@@ -980,15 +955,6 @@ class VoiceAnnouncementsMenu:
             settings: Settings object used to persist chosen voice.
         """
         self.settings = settings
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext used when i18n cannot be imported.
-
-                Returns the key unchanged so the UI remains functional.
-                """
-                return key
         self.title = gettext("voice_announcements")
         self.items = [
             MenuItem(gettext("level_up") + ": ON", "toggle_level_up"),
@@ -1026,12 +992,6 @@ class VoiceAnnouncementsMenu:
         Updates each item to show 'ON' or 'OFF' depending on `settings.announcement_types`.
         """
         announcements = self.settings.announcement_types
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext when i18n is unavailable; returns the key unchanged."""
-                return key
 
         self.items[0].text = f"{gettext('level_up')}: {'ON' if announcements.get('level_up', True) else 'OFF'}"
         self.items[1].text = f"{gettext('boss_incoming')}: {'ON' if announcements.get('boss_incoming', True) else 'OFF'}"
@@ -1085,7 +1045,7 @@ class VoiceAnnouncementsMenu:
                         if self.current_selection >= len(self.items):
                             self.current_selection = 0
 
-                elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                     return self.items[self.current_selection].action
 
                 elif event.key == pygame.K_ESCAPE:
@@ -1179,12 +1139,6 @@ class TTSVoiceMenu(Menu):
         Populates available voices (if the TTS manager is present) and a
         back option. The chosen voice id is stored in `settings.tts_voice`.
         """
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback gettext used when i18n import fails; returns key unchanged."""
-                return key
 
         super().__init__(gettext("tts_voice_label").upper())
         self.settings = settings
@@ -1286,12 +1240,6 @@ class SoundTestMenu:
         """Set up sound list, UI state variables and threading lock."""
         import threading
         self._sound_state_lock = threading.Lock()
-        try:
-            from modul.i18n import gettext
-        except Exception:
-            def gettext(key):
-                """Implementation detail: see method body for behavior."""
-                return key
         self.title = gettext("sound_test")
         self.sounds = None
         self.last_played = ""
@@ -1368,8 +1316,7 @@ class SoundTestMenu:
 
         if self.current_selection >= len(self.visible_items):
             self.current_selection = max(0, len(self.visible_items) - 1)
-        if self.current_selection < 0:
-            self.current_selection = 0
+        self.current_selection = max(self.current_selection, 0)
 
     def update(self, dt, events):
         """Handle keyboard input for scrolling and selecting sound test items.
@@ -1412,11 +1359,11 @@ class SoundTestMenu:
                     self.current_selection = index - self.scroll_offset
                     self.update_visible_items()
 
-                elif event.key == pygame.K_RETURN or event.key == pygame.K_KP_ENTER:
+                elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                     if 0 <= self.current_selection < len(self.visible_items):
                         return self.visible_items[self.current_selection][1]
 
-                elif event.key == pygame.K_SPACE or event.key == pygame.K_ESCAPE:
+                elif event.key in (pygame.K_SPACE, pygame.K_ESCAPE):
 
                     if self.playing_all_sounds:
                         self.stop_all_sounds_thread = True
@@ -1437,12 +1384,6 @@ class SoundTestMenu:
 
         if action == "test_shoot":
             self.sounds.play_shoot()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("standard_shoot"))
             self.last_played_timer = 2.0
 
@@ -1451,12 +1392,6 @@ class SoundTestMenu:
                 self.sounds.play_laser_shoot()
             else:
                 self.sounds.play_shoot()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("laser_shoot"))
             self.last_played_timer = 2.0
 
@@ -1465,12 +1400,6 @@ class SoundTestMenu:
                 self.sounds.play_rocket_shoot()
             else:
                 self.sounds.play_shoot()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("rocket_shoot"))
             self.last_played_timer = 2.0
 
@@ -1479,12 +1408,6 @@ class SoundTestMenu:
                 self.sounds.play_shotgun_shoot()
             else:
                 self.sounds.play_shoot()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("shotgun_shoot"))
             self.last_played_timer = 2.0
 
@@ -1493,56 +1416,26 @@ class SoundTestMenu:
                 self.sounds.play_triple_shoot()
             else:
                 self.sounds.play_shoot()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("triple_shoot"))
             self.last_played_timer = 2.0
 
         elif action == "test_explosion":
             self.sounds.play_explosion()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("explosion"))
             self.last_played_timer = 2.0
 
         elif action == "test_player_hit":
             self.sounds.play_player_hit()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("player_hit"))
             self.last_played_timer = 2.0
 
         elif action == "test_powerup":
             self.sounds.play_powerup()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("powerup"))
             self.last_played_timer = 2.0
 
         elif action == "test_shield_activate":
             self.sounds.play_shield_activate()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("shield_activate"))
             self.last_played_timer = 2.0
 
@@ -1551,34 +1444,16 @@ class SoundTestMenu:
                 self.sounds.play_weapon_pickup()
             else:
                 self.sounds.play_powerup()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("weapon_pickup"))
             self.last_played_timer = 2.0
 
         elif action == "test_boss_spawn":
             self.sounds.play_boss_spawn()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("boss_spawn"))
             self.last_played_timer = 2.0
 
         elif action == "test_boss_death":
             self.sounds.play_boss_death()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("boss_death"))
             self.last_played_timer = 2.0
 
@@ -1587,56 +1462,26 @@ class SoundTestMenu:
                 self.sounds.play_boss_attack()
             else:
                 self.sounds.play_explosion()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("boss_attack"))
             self.last_played_timer = 2.0
 
         elif action == "test_level_up":
             self.sounds.play_level_up()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("level_up"))
             self.last_played_timer = 2.0
 
         elif action == "test_game_over":
             self.sounds.play_game_over()
-            try:
-                from modul.i18n import gettext
-            except Exception:  # pylint: disable=broad-exception-caught
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("game_over"))
             self.last_played_timer = 2.0
 
         elif action == "test_menu_select":
             self.sounds.play_menu_move()
-            try:
-                from modul.i18n import gettext
-            except Exception:
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("menu_select"))
             self.last_played_timer = 2.0
 
         elif action == "test_menu_confirm":
             self.sounds.play_menu_select()
-            try:
-                from modul.i18n import gettext
-            except Exception:
-                def gettext(k):
-                    """Fallback gettext when i18n cannot be imported; returns the key unchanged."""
-                    return k
             self.last_played = gettext("sound_played").format(name=gettext("menu_confirm"))
             self.last_played_timer = 2.0
 
@@ -1702,12 +1547,6 @@ class SoundTestMenu:
         Args:
             screen: Surface to draw on.
         """
-        try:
-            from modul.i18n import gettext
-        except Exception:  # pylint: disable=broad-exception-caught
-            def gettext(key):
-                """Fallback used when i18n is unavailable; returns key unchanged."""
-                return key
 
         background = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
         background.fill((0, 0, 0, self.background_alpha))
@@ -1847,9 +1686,8 @@ class AchievementsMenu(Menu):
         if result:
             return result
         for event in events:
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE or event.key == pygame.K_SPACE:
-                    return "back"
+            if event.type == pygame.KEYDOWN and event.key in (pygame.K_ESCAPE, pygame.K_SPACE):
+                return "back"
         return None
 
 
@@ -1879,11 +1717,11 @@ class ShipSelectionMenu(Menu):
 
         for event in events:
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_LEFT or event.key == pygame.K_a:
+                if event.key in (pygame.K_LEFT, pygame.K_a):
                     self.selected_ship_index = (self.selected_ship_index - 1) % len(self.ships)
-                elif event.key == pygame.K_RIGHT or event.key == pygame.K_d:
+                elif event.key in (pygame.K_RIGHT, pygame.K_d):
                     self.selected_ship_index = (self.selected_ship_index + 1) % len(self.ships)
-                elif event.key == pygame.K_RETURN or event.key == pygame.K_SPACE:
+                elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     selected_ship = self.ships[self.selected_ship_index]
                     ship_data = ship_manager.get_ship_data(selected_ship)
                     if ship_data["unlocked"]:

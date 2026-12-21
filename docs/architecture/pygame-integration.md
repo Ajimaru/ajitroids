@@ -385,7 +385,7 @@ dirty_rects = drawable.draw(screen)
 pygame.display.update(dirty_rects)
 ```
 
-### Sprite Groups
+### Batch Operations with Sprite Groups
 
 Use groups for efficient batch operations:
 

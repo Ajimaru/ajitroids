@@ -1,9 +1,15 @@
 """Stats Dashboard UI for displaying detailed game statistics."""
 import pygame
 
-from modul.constants import (MENU_BACKGROUND_ALPHA, MENU_TITLE_COLOR,
-                             MENU_TITLE_FONT_SIZE, MENU_TRANSITION_SPEED,
-                             SCREEN_HEIGHT, SCREEN_WIDTH)
+from modul.constants import (
+    MENU_BACKGROUND_ALPHA,
+    MENU_TITLE_COLOR,
+    MENU_TITLE_FONT_SIZE,
+    MENU_TRANSITION_SPEED,
+    SCREEN_HEIGHT,
+    SCREEN_WIDTH,
+)
+
 try:
     from modul.i18n import gettext
 except (ImportError, ModuleNotFoundError):  # pragma: no cover - fallback when i18n unavailable
@@ -18,7 +24,7 @@ except (ImportError, ModuleNotFoundError):  # pragma: no cover - minimal stub fo
         @staticmethod
         def get_action_keycode(_name):
             """Return None for mapped keys when input utilities are unavailable."""
-            return None
+            return
 
     input_utils = _InputUtilsStub()
 
